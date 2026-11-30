@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Copilot">
   <diagram id="vagen-match-architecture" name="Vågen-match - arkitektur og brukerflyt">
-    <mxGraphModel dx="1553" dy="917" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+    <mxGraphModel dx="1704" dy="1013" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -10,12 +10,9 @@
         <mxCell id="e12" edge="1" parent="1" source="backup" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeColor=#EF6C00;dashed=1;strokeWidth=3;" target="messagesTable" value="backup">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" edge="1" parent="1" source="compose" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeColor=#EF6C00;dashed=1;strokeWidth=3;" target="appLane" value="bygg / kjør">
+        <mxCell id="e10" edge="1" parent="1" source="profilesTable" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeColor=#EF6C00;dashed=1;strokeWidth=3;" target="appLane" value="bygg / kjør">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1122.56" y="277.56" />
-              <mxPoint x="1122.56" y="440" />
-            </Array>
+            <Array as="points" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeColor=#1976D2;exitX=1;exitY=0.75;exitDx=0;exitDy=0;strokeWidth=5;" value="chat">
@@ -67,34 +64,31 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="dataLane" parent="1" style="swimlane;html=1;rounded=1;horizontal=0;startSize=30;fillColor=#60a917;strokeColor=none;fontStyle=1;fontColor=#ffffff;" value="Databaselag" vertex="1">
-          <mxGeometry height="600" width="300" x="960" y="150" as="geometry" />
+          <mxGeometry height="600" width="300" x="970" y="150" as="geometry" />
         </mxCell>
         <mxCell id="usersTable" parent="dataLane" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#FFFFFF;strokeColor=#388E3C;" value="users&#xa;username (PK)&#xa;password_hash&#xa;created_at" vertex="1">
-          <mxGeometry height="100" width="210" x="45" y="85" as="geometry" />
-        </mxCell>
-        <mxCell id="profilesTable" parent="dataLane" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#FFFFFF;strokeColor=#388E3C;" value="profiles&#xa;username (FK)&#xa;name, age, linje, gender" vertex="1">
-          <mxGeometry height="100" width="210" x="45" y="245" as="geometry" />
+          <mxGeometry height="100" width="210" x="60" y="85" as="geometry" />
         </mxCell>
         <mxCell id="messagesTable" parent="dataLane" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#FFFFFF;strokeColor=#388E3C;" value="messages&#xa;sender_id / recipient_id&#xa;content, timestamp" vertex="1">
-          <mxGeometry height="100" width="210" x="45" y="405" as="geometry" />
+          <mxGeometry height="100" width="210" x="60" y="400" as="geometry" />
         </mxCell>
         <mxCell id="dbRules" parent="dataLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#388E3C;" value="PostgreSQL&#xa;CREATE TABLE IF NOT EXISTS&#xa;ON DELETE CASCADE&#xa;Volumet postgres_data" vertex="1">
-          <mxGeometry height="65" width="210" x="45" y="535" as="geometry" />
+          <mxGeometry height="65" width="210" x="70" y="535" as="geometry" />
         </mxCell>
         <mxCell id="opsLane" parent="1" style="swimlane;html=1;rounded=1;horizontal=0;startSize=30;fillColor=#fa6800;strokeColor=none;fontStyle=1;fontColor=#000000;" value="Kjøring og drift" vertex="1">
           <mxGeometry height="600" width="250" x="1310" y="150" as="geometry" />
         </mxCell>
         <mxCell id="compose" parent="opsLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EF6C00;" value="Docker Compose&#xa;web + db&#xa;DATABASE_URL" vertex="1">
-          <mxGeometry height="85" width="200" x="25" y="85" as="geometry" />
+          <mxGeometry height="85" width="200" x="40" y="85" as="geometry" />
         </mxCell>
         <mxCell id="docker" parent="opsLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EF6C00;" value="Dockerfile&#xa;Python 3.12-slim&#xa;Port 5000" vertex="1">
-          <mxGeometry height="85" width="200" x="25" y="225" as="geometry" />
+          <mxGeometry height="85" width="200" x="40" y="225" as="geometry" />
         </mxCell>
         <mxCell id="devmode" parent="opsLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EF6C00;" value="Windows utvikling&#xa;run.bat → uv run app.py&#xa;DEV_MODE=1&#xa;uten database" vertex="1">
-          <mxGeometry height="100" width="200" x="25" y="365" as="geometry" />
+          <mxGeometry height="100" width="200" x="40" y="365" as="geometry" />
         </mxCell>
         <mxCell id="backup" parent="opsLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EF6C00;" value="Sikkerhetskopi&#xa;pg_dump&#xa;vagen_match.sql" vertex="1">
-          <mxGeometry height="65" width="200" x="25" y="520" as="geometry" />
+          <mxGeometry height="65" width="200" x="40" y="520" as="geometry" />
         </mxCell>
         <mxCell id="e1" edge="1" parent="1" source="browser" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeColor=#1976D2;strokeWidth=3;" target="routes" value="HTTP">
           <mxGeometry relative="1" as="geometry" />
@@ -135,22 +129,35 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="routes" parent="appLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8E24AA;fontSize=13;" value="Flask-ruter&#xa;/ /register /login /user&#xa;/profile /discover /chat/&lt;username&gt; /logout" vertex="1">
-          <mxGeometry height="90" width="450" x="35" y="70" as="geometry" />
+          <mxGeometry height="90" width="450" x="45" y="70" as="geometry" />
         </mxCell>
         <mxCell id="validation" parent="appLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8E24AA;" value="Server-side validering&#xa;• brukernavn maks 30 tegn og unikt&#xa;• navn maks 60 tegn&#xa;• alder 16–67&#xa;• gyldig linje og kjønn" vertex="1">
-          <mxGeometry height="125" width="215" x="35" y="205" as="geometry" />
+          <mxGeometry height="125" width="215" x="50" y="205" as="geometry" />
         </mxCell>
         <mxCell id="socket" parent="appLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8E24AA;" value="Flask-SocketIO&#xa;join_room&#xa;send_private_message&#xa;Sanntidsmeldinger" vertex="1">
-          <mxGeometry height="100" width="215" x="35" y="370" as="geometry" />
+          <mxGeometry height="100" width="215" x="50" y="370" as="geometry" />
         </mxCell>
         <mxCell id="api" parent="appLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8E24AA;" value="JSON API&#xa;/api/conversations/&lt;username&gt;&#xa;Henter tidligere meldinger" vertex="1">
-          <mxGeometry height="100" width="215" x="270" y="370" as="geometry" />
+          <mxGeometry height="100" width="215" x="280" y="370" as="geometry" />
         </mxCell>
         <mxCell id="templates" parent="appLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8E24AA;" value="Jinja-maler&#xa;templates/ + static/&#xa;HTML, CSS og JavaScript" vertex="1">
-          <mxGeometry height="65" width="450" x="35" y="510" as="geometry" />
+          <mxGeometry height="65" width="450" x="50" y="510" as="geometry" />
         </mxCell>
         <mxCell id="security" parent="appLane" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8E24AA;" value="Sikkerhet&#xa;Werkzeug password hashing&#xa;Flask session&#xa;SECRET_KEY fra miljøvariabel" vertex="1">
-          <mxGeometry height="125" width="215" x="270" y="205" as="geometry" />
+          <mxGeometry height="125" width="215" x="280" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="1YXZvXp-B-gtokvl_O89-1" edge="1" parent="1" source="compose" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;strokeColor=#EF6C00;dashed=1;strokeWidth=3;" target="profilesTable" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1122.56" y="277.56" />
+              <mxPoint x="1122.56" y="440" />
+            </Array>
+            <mxPoint x="1350" y="278" as="sourcePoint" />
+            <mxPoint x="910" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="profilesTable" parent="1" style="shape=cylinder;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#FFFFFF;strokeColor=#388E3C;" value="profiles&#xa;username (FK)&#xa;name, age, linje, gender" vertex="1">
+          <mxGeometry height="100" width="210" x="1030" y="395" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
