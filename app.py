@@ -2,22 +2,32 @@ from datetime import date
 import os
 import importlib
 from contextlib import contextmanager
+from secrets import token_hex
 
 from flask import Flask, flash, jsonify, redirect, url_for, render_template, request, session
 from flask_socketio import SocketIO, emit, join_room
 
 from werkzeug.security import generate_password_hash, check_password_hash
 
-app = Flask(__name__)
-socketio = SocketIO(app)
-
-app.secret_key = os.environ.get("SECRET_KEY", "dev-only-secret")
-DATABASE_URL = os.environ.get("DATABASE_URL", "")
-
 # DEV_MODE=1 skips the database entirely so you can work on HTML/CSS locally
 # without needing a running PostgreSQL server.
 DEV_MODE = os.environ.get("DEV_MODE", "0") == "1"
-DEBUG = os.environ.get("DEBUG", "0") == "1"
+
+if __name__ == '__main__' and not DEV_MODE:
+    raise SystemExit("Use Docker Compose for PostgreSQL or set DEV_MODE=1 for a local preview.")
+
+RELOAD = os.environ.get("DEBUG", "0") == "1"
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+SECRET_KEY = token_hex(32) if DEV_MODE else os.environ.get("SECRET_KEY", "").strip()
+
+if not DEV_MODE and len(SECRET_KEY) < 32:
+    raise RuntimeError("Set SECRET_KEY to a randomly generated value of at least 32 characters.")
+if not DEV_MODE and not DATABASE_URL:
+    raise RuntimeError("Set DATABASE_URL before starting Vågen-match with PostgreSQL.")
+
+app = Flask(__name__)
+app.config.update(SECRET_KEY=SECRET_KEY, DEBUG=False)
+socketio = SocketIO(app)
 app.jinja_env.globals["DEV_MODE"] = DEV_MODE
 
 DEV_PREVIEW_PROFILES = [
@@ -513,9 +523,9 @@ def discover():
 if __name__ == '__main__':
     socketio.run(
         app,
-        host="0.0.0.0",
+        host="127.0.0.1",
         port=5000,
-        debug=DEBUG,
-        use_reloader=DEBUG,
+        debug=False,
+        use_reloader=RELOAD,
         allow_unsafe_werkzeug=True,
     )

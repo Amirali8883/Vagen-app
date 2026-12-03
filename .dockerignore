@@ -10,4 +10,5 @@ __pycache__
 .env.*
 !.env.example
 secret.env
+run.bat
 *.md

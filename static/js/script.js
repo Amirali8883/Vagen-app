@@ -9,7 +9,7 @@ if (menuToggle && navBar) {
         menuToggle.setAttribute("aria-expanded", isOpen);
         menuToggle.setAttribute(
             "aria-label",
-            isOpen ? "Close navigation menu" : "Open navigation menu"
+            isOpen ? "Lukk navigasjonsmenyen" : "Åpne navigasjonsmenyen"
         );
 
         menuToggle.textContent = isOpen ? "✕" : "☰";
@@ -20,7 +20,7 @@ if (menuToggle && navBar) {
         link.addEventListener("click", () => {
             navBar.classList.remove("open");
             menuToggle.setAttribute("aria-expanded", "false");
-            menuToggle.setAttribute("aria-label", "Open navigation menu");
+            menuToggle.setAttribute("aria-label", "Åpne navigasjonsmenyen");
             menuToggle.textContent = "☰";
         });
     });

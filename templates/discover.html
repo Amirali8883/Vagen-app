@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Discover | Vågen-match</title>
+    <title>Oppdag | Vågen-match</title>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -14,9 +14,8 @@
 
     <main class="main-container">
         <section class="how-section">
-            <span class="section-label">BLI KJENT MED ANDRE</span>
             <h2>Oppdag elever på Vågen</h2>
-            <p class="hero-text" style="margin: 0 auto 30px;">
+            <p class="hero-text discover-intro">
                 Finn andre som går på Vågen og bli kjent med nye mennesker.
             </p>
 
@@ -24,7 +23,6 @@
                 <div class="steps">
                     {% for person in profiles %}
                         <article class="step-card">
-                            <div class="match-icon">♡</div>
                             <h3>{{ person.name }}</h3>
                             <p>{{ person.age }} år</p>
                             <p>{{ person.linje }}</p>

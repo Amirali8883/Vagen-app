@@ -1,4 +1,6 @@
 @echo off
+setlocal
+pushd "%~dp0" || exit /b 1
 title Vagen-match dev server
 
 echo.
@@ -8,8 +10,10 @@ echo.
 echo  Trykk CTRL+C for a stoppe serveren.
 echo.
 
-set DEV_MODE=0
-set DEBUG=0
-uv run app.py
+set "DEV_MODE=1"
+set "DEBUG=1"
+uv run --locked app.py
 
-pause
+set "VAGEN_EXIT_CODE=%ERRORLEVEL%"
+popd
+exit /b %VAGEN_EXIT_CODE%

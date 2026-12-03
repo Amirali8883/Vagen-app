@@ -7,6 +7,9 @@ services:
       - "5000:5000"
     environment:
       DATABASE_URL: postgresql://vagen_user:${DB_PASSWORD:?DB_PASSWORD must be set; run docker compose --env-file secret.env up}@db:5432/vagen_match
+      SECRET_KEY: "${SECRET_KEY:?Set SECRET_KEY in secret.env}"
+      DEV_MODE: "0"
+      DEBUG: "0"
     depends_on:
       db:
         condition: service_healthy

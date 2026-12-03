@@ -1,47 +1,48 @@
 <header class="app-header">
-    <a href="{{ url_for('home') }}" class="logo">
-        <span class="logo-icon">Vågen-match</span>
-    </a>
+    <a href="{{ url_for('home') }}" class="logo">Vågen<span>match</span></a>
 
     <button class="menu-toggle"
+            type="button"
             id="menuToggle"
-            aria-label="Open navigation menu"
+            aria-controls="navBar"
+            aria-label="Åpne navigasjonsmenyen"
             aria-expanded="false">☰</button>
 
-    <nav class="nav-bar" id="navBar">
+    <nav class="nav-bar" id="navBar" aria-label="Hovedmeny">
         <ul class="nav-list">
             <li>
-                <a href="{{ url_for('home') }}"
-                   class="nav-link{% if request.endpoint == 'home' %} active{% endif %}">
-                    Home
+                <a href="{{ url_for('home') }}" class="nav-link"
+                   {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>
+                    Forside
                 </a>
             </li>
             <li>
                 <a href="{{ url_for('discover') if session.get('user') or DEV_MODE else url_for('login') }}"
-                   class="nav-link{% if request.endpoint == 'discover' %} active{% endif %}">
-                    Discover
+                   class="nav-link" {% if request.endpoint == 'discover' %}aria-current="page"{% endif %}>
+                    Oppdag
                 </a>
             </li>
             <li>
                 <a href="{{ url_for('profile') if session.get('user') or DEV_MODE else url_for('login') }}"
-                   class="nav-link{% if request.endpoint == 'profile' %} active{% endif %}">
-                    My Profile
+                   class="nav-link" {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>
+                    Min profil
                 </a>
             </li>
             <li>
                 {% if session.get('user') %}
-                    <a href="{{ url_for('user') }}"
-                       class="nav-link login-btn{% if request.endpoint == 'user' %} active{% endif %}">
+                    <a href="{{ url_for('user') }}" class="nav-link account-link"
+                       {% if request.endpoint == 'user' %}aria-current="page"{% endif %}>
                         {{ session['user'] }}
                     </a>
                 {% else %}
-                    <a href="{{ url_for('login') }}" class="nav-link login-btn">Login</a>
+                    <a href="{{ url_for('login') }}" class="nav-link account-link"
+                       {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>
+                        Logg inn
+                    </a>
                 {% endif %}
             </li>
             {% if session.get('user') %}
-                <li>
-                    <a href="{{ url_for('logout') }}" class="nav-link">Log out</a>
-                </li>
+                <li><a href="{{ url_for('logout') }}" class="nav-link">Logg ut</a></li>
             {% endif %}
         </ul>
     </nav>

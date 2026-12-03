@@ -211,6 +211,7 @@ ehthumbs_vista.db
 $RECYCLE.BIN/
 
 # Local / scratch
+/run.bat
 scratch/
 _scratch/
 .local/

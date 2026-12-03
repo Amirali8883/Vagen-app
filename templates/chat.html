@@ -28,7 +28,8 @@
 
                 <nav class="dm-chat-list" aria-label="Tidligere samtaler">
                     {% for chat in previous_chats %}
-                        <a class="dm-chat-item{% if chat.username == recipient_username %} active{% endif %}"
+                        <a class="dm-chat-item"
+                           {% if chat.username == recipient_username %}aria-current="page"{% endif %}
                            href="{{ url_for('chat', username=chat.username) }}">
                             <span class="dm-chat-copy">
                                 <strong>{{ chat.username }}</strong>

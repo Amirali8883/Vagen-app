@@ -50,8 +50,7 @@ kontrollere passord-hasher.
 │   └── js/chat.js         # Klientkode for privat chat
 ├── Dockerfile             # Image for webapplikasjonen
 ├── docker-compose.yml     # Web- og PostgreSQL-tjeneste
-├── pyproject.toml         # Python-avhengigheter og prosjektmetadata
-└── run.bat                # Enkel DEV_MODE-start på Windows
+└── pyproject.toml         # Python-avhengigheter og prosjektmetadata
 ```
 
 ## Kom i gang med Docker
@@ -173,7 +172,6 @@ Hvis jeg skulle jobbet videre med prosjektet, ville jeg prioritert:
 4. La brukeren legge til interesser og et profilbilde.
 5. Lage funksjoner for å blokkere og rapportere brukere.
 6. Forbedre tilgjengelighet, blant annet tastaturnavigasjon og tydeligere kontraster.
-7. Flytte hemmelige innstillinger, som Flask sin secret key, til miljøvariabler.
 
 ## 12. Avslutning
 
@@ -181,21 +179,12 @@ Vågen-match er en enkel prototype som viser hvordan en webapplikasjon kan hjelp
 
 Løsningen har en tydelig brukerflyt, grunnleggende validering og lokal lagring av kontoer og profiler. Selv om appen kan forbedres med database, meldinger og bedre sikkerhet, viser prototypen de viktigste delene av en fungerende sosial webapplikasjon.
 
-## 13. Produksjonsdatabase med Docker
-
-### Lokal utvikling med automatisk oppdatering
-
-For å se HTML-, CSS- og Python-endringer etter lagring, kjør `run.bat` og åpne
-`http://127.0.0.1:5000`. Denne modusen har automatisk omlasting aktivert, men
-`DEV_MODE=1` deaktiverer databasen. Forsiden og statiske filer kan derfor
-vises, mens innlogging, profiler, discover og chat krever Docker-oppsettet
-nedenfor.
+## 13. Kjør med Docker Compose og PostgreSQL
 
 Appen bruker PostgreSQL når den kjører med Docker Compose. `web`-containeren
 kobler til `db`-containeren gjennom `DATABASE_URL`, og `users` og `profiles`
 opprettes automatisk i PostgreSQL. Data ligger i Docker-volumet
-`postgres_data`, ikke i web-containeren. Derfor kan flere web-containere dele
-de samme kontoene og profilene.
+`postgres_data`.
 
 Lag en lokal fil som heter `secret.env`. Filen skal ikke committes eller deles:
 
@@ -204,22 +193,30 @@ SECRET_KEY=generer-en-lang-tilfeldig-verdi
 DB_PASSWORD=generer-en-annen-lang-tilfeldig-verdi
 ```
 
-Start webapplikasjonen og PostgreSQL:
+Bruk en egen, tilfeldig `SECRET_KEY` med minst 32 tegn. For en ny database kan
+du generere to ulike verdier ved å kjøre kommandoen nedenfor to ganger. Bruk
+det eksisterende databasepassordet hvis `postgres_data` allerede er opprettet.
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Start webapplikasjonen og PostgreSQL.
 
 ```bash
 docker compose --env-file secret.env up -d --build
 ```
 
-Åpne deretter [http://localhost:5000](http://localhost:5000). Flask oppretter
-tabellene `users`, `profiles` og `messages` automatisk når webtjenesten
-starter. PostgreSQL-data lagres i Docker-volumet `postgres_data`.
+Åpne [http://localhost:5000](http://localhost:5000). Webtjenesten kjører med
+Gunicorn og oppretter tabellene `users`, `profiles` og `messages` ved oppstart.
+Bruk samme `SECRET_KEY` ved omstart for å beholde eksisterende innloggingsøkter.
 
 Nyttige kommandoer:
 
 ```bash
-docker compose ps
-docker compose logs -f web
-docker compose down
+docker compose --env-file secret.env ps
+docker compose --env-file secret.env logs -f web
+docker compose --env-file secret.env down
 ```
 
 `docker compose down` stopper og fjerner containerne, men beholder normalt
@@ -228,22 +225,19 @@ skal slettes.
 
 ## Lokal utvikling på Windows
 
-`run.bat` starter Flask med `DEV_MODE=1` og kjører:
+Kjør din lokale `run.bat` hvis du har den, eller bruk disse PowerShell-kommandoene
+fra prosjektmappen med [uv](https://docs.astral.sh/uv/) installert.
 
-```text
-uv run app.py
+```powershell
+$env:DEV_MODE = '1'
+$env:DEBUG = '1'
+uv run --locked app.py
 ```
 
-Dette gjør det mulig å arbeide med HTML og CSS uten en lokal PostgreSQL-server.
-I denne modusen hoppes databaseinitialiseringen over, så funksjoner som
-registrering, innlogging, profiler og chat krever en tilgjengelig database og
-skal testes med Docker Compose.
-
-For lokal kjøring må [uv](https://docs.astral.sh/uv/) være installert. Kjør
-`run.bat` fra prosjektmappen og åpne [http://127.0.0.1:5000](http://127.0.0.1:5000).
-I `DEV_MODE` kan du åpne Discover direkte fra navigasjonen for å gjøre
-CSS-endringer med eksempelprofiler, uten å logge inn eller starte databasen.
-Knappene for å sende melding åpner også en chat-forhåndsvisning for styling.
+Åpne [http://127.0.0.1:5000](http://127.0.0.1:5000). Serveren lytter bare lokalt.
+`DEBUG=1` slår på automatisk omlasting ved kodeendringer. Bruk Oppdag og «Send
+melding» for å se eksempelprofiler og en chat-forhåndsvisning. Bruk Docker
+Compose for å teste registrering, innlogging, lagring av profiler og ekte chat.
 
 ## Brukerflyt
 
