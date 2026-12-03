@@ -7,8 +7,7 @@
 
     <title>Logg inn | Vågen-match</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    {% include "_page_styles.html" %}
 </head>
 <body class="login-page">
 
@@ -17,10 +16,11 @@
     <main class="login-container">
         <section class="login-card">
 
+            <div class="match-icon" aria-hidden="true">♡</div>
             <h1>Logg inn</h1>
 
             <p class="login-description">
-                Logg inn for å finne elever med de samme interessene som deg.
+                Se hvem som er på Vågenmatch, og fortsett samtalene dine.
             </p>
 
             {% with messages = get_flashed_messages() %}

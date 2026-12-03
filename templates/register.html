@@ -6,8 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registrer deg | Vågen-match</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    {% include "_page_styles.html" %}
 </head>
 <body class="login-page">
 
@@ -15,14 +14,12 @@
 
     <main class="login-container">
         <section class="login-card">
-            <div class="match-icon">♡</div>
+            <div class="match-icon" aria-hidden="true">♡</div>
 
-            <span class="hero-tag">BLI MED I FELLESSKAPET</span>
-            <h1>Lag en konto!</h1>
+            <h1>Opprett en konto</h1>
 
             <p class="login-description">
-                Opprett en konto og begynn å finne elever
-                med de samme interessene som deg.
+                Opprett en profil, finn noen du liker på Vågen og send den første meldingen.
             </p>
 
             {% with messages = get_flashed_messages() %}

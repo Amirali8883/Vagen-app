@@ -5,8 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Min profil | Vågen-match</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    {% include "_page_styles.html" %}
 </head>
 <body>
 
@@ -14,11 +13,10 @@
 
     <main class="login-container">
         <section class="login-card">
-            <div class="match-icon">♡</div>
-            <span class="hero-tag">DIN VÅGEN-PROFIL</span>
+            <div class="match-icon" aria-hidden="true">♡</div>
             <h1>Min profil</h1>
             <p class="login-description">
-                Fortell litt om deg selv, så andre elever kan bli kjent med deg.
+                Navn, alder, linje og kjønn vises i Oppdag, der andre elever kan finne profilen din.
             </p>
 
             {% with messages = get_flashed_messages() %}

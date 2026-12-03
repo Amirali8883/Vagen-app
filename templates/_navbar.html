@@ -1,12 +1,18 @@
 <header class="app-header">
-    <a href="{{ url_for('home') }}" class="logo">Vågen<span>match</span></a>
+    <a href="{{ url_for('home') }}" class="logo"><span class="school-mark" aria-hidden="true"></span>Vågenmatch</a>
 
-    <button class="menu-toggle"
-            type="button"
-            id="menuToggle"
-            aria-controls="navBar"
-            aria-label="Åpne navigasjonsmenyen"
-            aria-expanded="false">☰</button>
+    <div class="header-actions">
+        <button class="theme-toggle" type="button" id="themeToggle"
+                aria-label="Mørk modus" aria-pressed="false" hidden>
+            <span aria-hidden="true">☾</span>
+        </button>
+        <button class="menu-toggle"
+                type="button"
+                id="menuToggle"
+                aria-controls="navBar"
+                aria-label="Åpne navigasjonsmenyen"
+                aria-expanded="false">☰</button>
+    </div>
 
     <nav class="nav-bar" id="navBar" aria-label="Hovedmeny">
         <ul class="nav-list">

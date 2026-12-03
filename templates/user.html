@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Min side | Vågen-match</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    {% include "_page_styles.html" %}
 </head>
 <body>
 
@@ -14,19 +13,16 @@
 
     <main class="login-container">
         <section class="login-card">
-            <div class="match-icon">♡</div>
-
-            <span class="hero-tag">INNLOGGET</span>
+            <div class="match-icon" aria-hidden="true">♡</div>
 
             <h1>Hei, {{ name }}!</h1>
 
             <p class="login-description">
-                Du er nå logget inn på Vågen-match.
-                Klar for å finne elever med felles interesser?
+                Klar for å bli kjent med noen? Se profiler fra Vågen og send en melding til noen du liker.
             </p>
 
-            <a href="/" class="get-started-btn">
-                Til forsiden →
+            <a href="{{ url_for('discover') }}" class="get-started-btn">
+                Oppdag profiler →
             </a>
         </section>
     </main>

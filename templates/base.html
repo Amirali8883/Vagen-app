@@ -4,19 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Vågen-match{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% include "_page_styles.html" %}
 </head>
-<body>
+<body class="with-footer">
     {% include "_navbar.html" %}
 
     <main class="main-container">
         <section class="hero" aria-labelledby="hero-title">
             <div class="hero-content">
-                <p class="hero-tagline">For elever på Vågen VGS</p>
+                <p class="hero-tagline">Dating for elever på Vågen VGS</p>
                 <h1 class="hero-headline" id="hero-title">Vågen <span>Match</span></h1>
                 <p class="hero-text">
-                    Møt nye mennesker, finn felles interesser og bli kjent
-                    med elever på tvers av klasser og linjer.
+                    Finn noen du liker på Vågen, send en melding og se om det kan bli en date.
                 </p>
                 <div class="hero-cta-group">
                     <a href="{{ url_for('profile') if session.get('user') else url_for('login') }}" class="get-started-btn">
@@ -28,20 +27,20 @@
         </section>
 
         <section class="how-section" id="how-it-works">
-            <h2>Tre steg til nye bekjentskaper</h2>
+            <h2>Fra første hei til en date</h2>
 
             <ol class="steps how-steps">
                 <li class="step-card">
                     <h3>Lag en profil</h3>
-                    <p>Fortell litt om deg selv og hva du liker.</p>
+                    <p>Legg inn navn, alder og linje, så andre elever kan finne deg.</p>
                 </li>
                 <li class="step-card">
-                    <h3>Finn felles interesser</h3>
-                    <p>Oppdag elever som liker noe av det samme som deg.</p>
+                    <h3>Finn noen du liker</h3>
+                    <p>Se profiler fra andre klasser og linjer på Vågen.</p>
                 </li>
                 <li class="step-card">
-                    <h3>Bli kjent</h3>
-                    <p>Ta det første steget og møt nye mennesker.</p>
+                    <h3>Si hei</h3>
+                    <p>Send en melding og bli kjent. Har dere lyst til å møtes, kan dere avtale en date.</p>
                 </li>
             </ol>
         </section>
@@ -50,8 +49,6 @@
     {% block content %}
     {% endblock %}
 
-    <footer class="site-footer">
-        <p>© 2026 Vågen-match · Laget for elever på Vågen VGS</p>
-    </footer>
+    {% include "_footer.html" %}
 </body>
 </html>

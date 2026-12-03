@@ -5,24 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oppdag | Vågen-match</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    {% include "_page_styles.html" %}
 </head>
-<body>
+<body class="with-footer">
 
     {% include "_navbar.html" %}
 
     <main class="main-container">
         <section class="how-section">
-            <h2>Oppdag elever på Vågen</h2>
+            <h1>Finn noen du liker på Vågen</h1>
             <p class="hero-text discover-intro">
-                Finn andre som går på Vågen og bli kjent med nye mennesker.
+                Se hvem som er på Vågenmatch. Hvis noen fanger oppmerksomheten din, send en melding og si hei.
             </p>
 
             {% if profiles %}
                 <div class="steps">
                     {% for person in profiles %}
-                        <article class="step-card">
+                        <article class="step-card discover-card">
                             <h3>{{ person.name }}</h3>
                             <p>{{ person.age }} år</p>
                             <p>{{ person.linje }}</p>
@@ -43,7 +42,7 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="step-card">
+                <div class="step-card discover-card">
                     <h3>Ingen profiler ennå</h3>
                     <p>
                         Det finnes ingen andre ferdige profiler å vise akkurat nå.
@@ -57,9 +56,7 @@
         </section>
     </main>
 
-    <footer class="site-footer">
-        <p>© 2026 Vågen-match · Laget for elever på Vågen VGS</p>
-    </footer>
+    {% include "_footer.html" %}
 
 </body>
 </html>

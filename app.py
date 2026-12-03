@@ -26,7 +26,11 @@ if not DEV_MODE and not DATABASE_URL:
     raise RuntimeError("Set DATABASE_URL before starting Vågen-match with PostgreSQL.")
 
 app = Flask(__name__)
-app.config.update(SECRET_KEY=SECRET_KEY, DEBUG=False)
+app.config.update(
+    SECRET_KEY=SECRET_KEY,
+    DEBUG=False,
+    TEMPLATES_AUTO_RELOAD=DEV_MODE,
+)
 socketio = SocketIO(app)
 app.jinja_env.globals["DEV_MODE"] = DEV_MODE
 
