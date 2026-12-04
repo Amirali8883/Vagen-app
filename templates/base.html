@@ -1,54 +1,41 @@
-<!DOCTYPE html>
-<html lang="no">
+<!doctype html>
+<html lang="nb">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Vågen-match{% endblock %}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Vågenmatch{% endblock %}</title>
+    {% block head %}{% endblock %}
     {% include "_page_styles.html" %}
 </head>
-<body class="with-footer">
+<body>
+    <svg class="site-svg-definitions" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+        <defs>
+            <symbol id="account-heart" viewBox="0 0 24 24">
+                <path d="m12 20-7.1-7a4.7 4.7 0 0 1 6.6-6.7l.5.5.5-.5a4.7 4.7 0 0 1 6.6 6.7L12 20Z"/>
+            </symbol>
+            <filter id="school-logo-cutout" x="0" y="0" width="100%" height="100%"
+                    primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+                <!-- Use the white paper as the transparency mask. -->
+                <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.3333 -.3333 -.3334 0 1"/>
+                <feComponentTransfer result="logo-mask">
+                    <feFuncA type="linear" slope="8" intercept="-.32"/>
+                </feComponentTransfer>
+                <feComposite in="SourceGraphic" in2="logo-mask" operator="in" result="logo"/>
+                <!-- Retint the lettering beneath the colored mark for light and dark surfaces. -->
+                <feFlood x="0" y="64%" width="100%" height="36%" flood-color="currentColor" result="wordmark-ink"/>
+                <feComposite in="logo" in2="wordmark-ink" operator="out" result="school-mark"/>
+                <feComposite in="wordmark-ink" in2="logo-mask" operator="in" result="school-wordmark"/>
+                <feMerge>
+                    <feMergeNode in="school-mark"/>
+                    <feMergeNode in="school-wordmark"/>
+                </feMerge>
+            </filter>
+        </defs>
+    </svg>
+    <a class="skip-link" href="#main-content">Hopp til innhold</a>
     {% include "_navbar.html" %}
-
-    <main class="main-container">
-        <section class="hero" aria-labelledby="hero-title">
-            <div class="hero-content">
-                <p class="hero-tagline">Dating for elever på Vågen VGS</p>
-                <h1 class="hero-headline" id="hero-title">Vågen <span>Match</span></h1>
-                <p class="hero-text">
-                    Finn noen du liker på Vågen, send en melding og se om det kan bli en date.
-                </p>
-                <div class="hero-cta-group">
-                    <a href="{{ url_for('profile') if session.get('user') else url_for('login') }}" class="get-started-btn">
-                        Finn din match <span aria-hidden="true">→</span>
-                    </a>
-                    <a href="#how-it-works" class="learn-more-btn">Slik fungerer det</a>
-                </div>
-            </div>
-        </section>
-
-        <section class="how-section" id="how-it-works">
-            <h2>Fra første hei til en date</h2>
-
-            <ol class="steps how-steps">
-                <li class="step-card">
-                    <h3>Lag en profil</h3>
-                    <p>Legg inn navn, alder og linje, så andre elever kan finne deg.</p>
-                </li>
-                <li class="step-card">
-                    <h3>Finn noen du liker</h3>
-                    <p>Se profiler fra andre klasser og linjer på Vågen.</p>
-                </li>
-                <li class="step-card">
-                    <h3>Si hei</h3>
-                    <p>Send en melding og bli kjent. Har dere lyst til å møtes, kan dere avtale en date.</p>
-                </li>
-            </ol>
-        </section>
-    </main>
-
-    {% block content %}
-    {% endblock %}
-
+    {% block content %}{% endblock %}
     {% include "_footer.html" %}
+    {% block scripts %}{% endblock %}
 </body>
 </html>

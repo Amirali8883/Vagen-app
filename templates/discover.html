@@ -1,62 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Oppdag | Vågenmatch{% endblock %}
 
-<!DOCTYPE html>
-<html lang="no">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oppdag | Vågen-match</title>
-    {% include "_page_styles.html" %}
-</head>
-<body class="with-footer">
+{% block content %}
+<main id="main-content" class="main-container">
+    <section class="how-section">
+        <h1>Finn noen du liker på Vågen</h1>
+        <p class="discover-intro">
+            Se hvem som er på Vågenmatch. Hvis noen fanger oppmerksomheten din, send en melding og si hei.
+        </p>
 
-    {% include "_navbar.html" %}
-
-    <main class="main-container">
-        <section class="how-section">
-            <h1>Finn noen du liker på Vågen</h1>
-            <p class="hero-text discover-intro">
-                Se hvem som er på Vågenmatch. Hvis noen fanger oppmerksomheten din, send en melding og si hei.
-            </p>
-
-            {% if profiles %}
-                <div class="steps">
-                    {% for person in profiles %}
-                        <article class="step-card discover-card">
-                            <h3>{{ person.name }}</h3>
-                            <p>{{ person.age }} år</p>
-                            <p>{{ person.linje }}</p>
-                            <p>
-                                {% if person.gender == 'man' %}
-                                    Mann
-                                {% elif person.gender == 'women' %}
-                                    Kvinne
-                                {% else %}
-                                    Annet
-                                {% endif %}
-                            </p>
-                            <a class="get-started-btn"
-                               href="{{ url_for('chat', username=person.username) }}">
-                                Send melding →
-                            </a>
-                        </article>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="step-card discover-card">
-                    <h3>Ingen profiler ennå</h3>
-                    <p>
-                        Det finnes ingen andre ferdige profiler å vise akkurat nå.
-                        Kom tilbake senere!
-                    </p>
-                    <a href="{{ url_for('profile') }}" class="get-started-btn">
-                        Rediger min profil →
-                    </a>
-                </div>
-            {% endif %}
-        </section>
-    </main>
-
-    {% include "_footer.html" %}
-
-</body>
-</html>
+        {% if profiles %}
+            <div class="steps">
+                {% for person in profiles %}
+                    <article class="step-card discover-card">
+                        <h3>{{ person.name }}</h3>
+                        <p>{{ person.age }} år</p>
+                        <p>{{ person.linje }}</p>
+                        <p>
+                            {% if person.gender == 'man' %}
+                                Mann
+                            {% elif person.gender == 'women' %}
+                                Kvinne
+                            {% else %}
+                                Annet
+                            {% endif %}
+                        </p>
+                        <a class="get-started-btn"
+                           href="{{ url_for('chat', username=person.username) }}">
+                            Send melding
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="step-card discover-card">
+                <h3>Ingen profiler ennå</h3>
+                <p>
+                    Det finnes ingen andre ferdige profiler å vise akkurat nå.
+                    Kom tilbake senere!
+                </p>
+                <a href="{{ url_for('profile') }}" class="get-started-btn">
+                    Rediger min profil
+                </a>
+            </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

@@ -181,6 +181,11 @@ def home():
     return render_template('home.html')
 
 
+@app.route("/informasjon")
+def site_information():
+    return render_template("information.html")
+
+
 
 @app.route("/register", methods=["GET", "POST"])
 def register():

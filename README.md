@@ -78,32 +78,25 @@ Den er laget som en egen Jinja-partial, slik at menyen bare trenger å
 vedlikeholdes på ett sted. Når en lenke skal legges til eller endres, gjøres
 endringen derfor i `_navbar.html`, ikke i hver enkelt side.
 
-Forsiden bruker mal-arv:
+Alle sidene bruker mal-arv:
 
 ```jinja
 {% extends "base.html" %}
 ```
 
-`base.html` inkluderer deretter navigasjonsmenyen:
+`base.html` inkluderer navigasjonsmenyen og bunnteksten:
 
 ```jinja
 {% include "_navbar.html" %}
+{% include "_footer.html" %}
 ```
-
-Sidene som ikke arver fra `base.html`, blant annet `chat.html`, `discover.html`,
-`profile.html`, `login.html`, `register.html` og `user.html`, inkluderer
-`_navbar.html` direkte. Derfor får chat-siden de samme Home-, Discover- og
-My Profile-lenkene som de andre sidene.
 
 Menyen bruker Flask/Jinja-verdier til å tilpasse seg siden og brukeren:
 
-- `request.endpoint` legger til klassen `active` på lenken for siden som vises.
-- `session.get('user')` viser innlogget brukernavn og «Log out» når brukeren er
-  innlogget.
-- Når brukeren ikke er innlogget, peker Discover og My Profile til
-  innloggingssiden. I `DEV_MODE` kan disse sidene åpnes for forhåndsvisning.
-- `script.js` kobles inn fra partialen og åpner/lukker menyen på små skjermer
-  med hamburgerknappen.
+- `request.endpoint` markerer siden som vises med `aria-current="page"`.
+- Innloggede brukere får «Min side» og «Logg ut».
+- Flask-rutene håndterer innlogging når en side krever det. I `DEV_MODE` er
+  Oppdag tilgjengelig for forhåndsvisning.
 
 Det betyr at sidene deler både samme markup, samme lenker og samme
 innloggingslogikk. Hvis en ny side skal ha menyen, kan den enten arve

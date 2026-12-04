@@ -1,57 +1,37 @@
-<header class="app-header">
-    <a href="{{ url_for('home') }}" class="logo"><span class="school-mark" aria-hidden="true"></span>Vågenmatch</a>
-
-    <div class="header-actions">
-        <button class="theme-toggle" type="button" id="themeToggle"
-                aria-label="Mørk modus" aria-pressed="false" hidden>
-            <span aria-hidden="true">☾</span>
-        </button>
-        <button class="menu-toggle"
-                type="button"
-                id="menuToggle"
-                aria-controls="navBar"
-                aria-label="Åpne navigasjonsmenyen"
-                aria-expanded="false">☰</button>
-    </div>
-
-    <nav class="nav-bar" id="navBar" aria-label="Hovedmeny">
-        <ul class="nav-list">
-            <li>
-                <a href="{{ url_for('home') }}" class="nav-link"
-                   {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>
-                    Forside
-                </a>
-            </li>
-            <li>
-                <a href="{{ url_for('discover') if session.get('user') or DEV_MODE else url_for('login') }}"
-                   class="nav-link" {% if request.endpoint == 'discover' %}aria-current="page"{% endif %}>
-                    Oppdag
-                </a>
-            </li>
-            <li>
-                <a href="{{ url_for('profile') if session.get('user') or DEV_MODE else url_for('login') }}"
-                   class="nav-link" {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>
-                    Min profil
-                </a>
-            </li>
-            <li>
-                {% if session.get('user') %}
-                    <a href="{{ url_for('user') }}" class="nav-link account-link"
-                       {% if request.endpoint == 'user' %}aria-current="page"{% endif %}>
-                        {{ session['user'] }}
-                    </a>
-                {% else %}
-                    <a href="{{ url_for('login') }}" class="nav-link account-link"
-                       {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>
-                        Logg inn
-                    </a>
-                {% endif %}
-            </li>
-            {% if session.get('user') %}
-                <li><a href="{{ url_for('logout') }}" class="nav-link">Logg ut</a></li>
-            {% endif %}
-        </ul>
+{% set signed_in = session.get('user') %}
+<header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-mark" aria-hidden="true"></span>
+        Vågenmatch
+    </a>
+    <nav class="site-nav" aria-label="Hovedmeny">
+        <a class="nav-link" href="{{ url_for('home') }}"
+           {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Forside</a>
+        <a class="nav-link" href="{{ url_for('discover') }}"
+           {% if request.endpoint == 'discover' %}aria-current="page"{% endif %}>Oppdag</a>
+        <a class="nav-link" href="{{ url_for('profile') }}"
+           {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>Min profil</a>
+        {% if signed_in %}
+        <a class="nav-link" href="{{ url_for('logout') }}">Logg ut</a>
+        {% endif %}
     </nav>
+    <div class="nav-actions">
+        <button class="theme-toggle icon-button" type="button" id="themeToggle"
+                role="switch" aria-label="Mørk modus" aria-checked="false" hidden>
+            <svg class="icon" data-theme-icon="light" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/>
+            </svg>
+            <svg class="icon" data-theme-icon="dark" viewBox="0 0 24 24" aria-hidden="true" hidden>
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>
+            </svg>
+        </button>
+        {% if signed_in %}
+        <a class="button button-primary nav-account" href="{{ url_for('user') }}"
+           {% if request.endpoint == 'user' %}aria-current="page"{% endif %}>Min side</a>
+        {% else %}
+        <a class="button button-primary nav-account" href="{{ url_for('login') }}"
+           {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Logg inn</a>
+        {% endif %}
+    </div>
 </header>
-
-<script src="{{ url_for('static', filename='js/script.js') }}"></script>

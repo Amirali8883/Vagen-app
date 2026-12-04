@@ -1,71 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Registrer deg | Vågenmatch{% endblock %}
 
-<!DOCTYPE html>
-<html lang="no">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrer deg | Vågen-match</title>
+{% block content %}
+<main id="main-content" class="login-container">
+    <section class="login-card">
+        <div class="match-icon" aria-hidden="true">♡</div>
 
-    {% include "_page_styles.html" %}
-</head>
-<body class="login-page">
+        <h1>Opprett en konto</h1>
 
-    {% include "_navbar.html" %}
+        <p class="login-description">
+            Opprett en profil, finn noen du liker på Vågen og send den første meldingen.
+        </p>
 
-    <main class="login-container">
-        <section class="login-card">
-            <div class="match-icon" aria-hidden="true">♡</div>
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="login-error">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
 
-            <h1>Opprett en konto</h1>
+        <form action="{{ url_for('register') }}" method="POST">
+            <label for="name">Brukernavn</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Velg et brukernavn"
+                maxlength="30"
+                autocomplete="username"
+                required
+            >
 
-            <p class="login-description">
-                Opprett en profil, finn noen du liker på Vågen og send den første meldingen.
-            </p>
+            <label for="password">Passord</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Lag et passord"
+                minlength="4"
+                autocomplete="new-password"
+                required
+            >
 
-            {% with messages = get_flashed_messages() %}
-                {% for message in messages %}
-                    <p class="login-error">{{ message }}</p>
-                {% endfor %}
-            {% endwith %}
+            <button type="submit" class="login-submit">
+                Opprett konto
+            </button>
+        </form>
 
-            <form action="{{ url_for('register') }}" method="POST">
-                <label for="name">Brukernavn</label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Velg et brukernavn"
-                    maxlength="30"
-                    autocomplete="username"
-                    required
-                >
+        <p class="register-prompt">
+            Har du allerede en konto?
+            <a href="{{ url_for('login') }}">Logg inn her!</a>
+        </p>
 
-                <label for="password">Passord</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Lag et passord"
-                    minlength="4"
-                    autocomplete="new-password"
-                    required
-                >
-
-                <button type="submit" class="login-submit">
-                    Opprett konto →
-                </button>
-            </form>
-
-            <p class="register-prompt">
-                Har du allerede en konto?
-                <a href="{{ url_for('login') }}">Logg inn her!</a>
-            </p>
-
-            <p class="login-back">
-                <a href="/">← Tilbake til forsiden</a>
-            </p>
-        </section>
-    </main>
-
-</body>
-</html>
+        <p class="login-back">
+            <a href="/">Tilbake til forsiden</a>
+        </p>
+    </section>
+</main>
+{% endblock %}

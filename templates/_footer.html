@@ -1,7 +1,35 @@
 <footer class="site-footer">
-    <a class="school-link" href="https://www.vaagen.vgs.no/">
-        <span class="school-mark" aria-hidden="true"></span>
-        Vågen videregående skole
-    </a>
-    <p>© 2026 Vågen-match</p>
+    <div class="site-frame footer-content">
+        <div class="footer-brand">
+            <a href="https://www.vaagen.vgs.no/" class="footer-school">
+                <img src="{{ url_for('static', filename='images/images.jpg') }}"
+                     width="72" height="72" loading="lazy" alt="Vågen videregående skole">
+            </a>
+            <div>
+                <h2>Vågenmatch</h2>
+                <p>For elever på Vågen. Egne områder for lærere og ansatte er under utvikling.</p>
+            </div>
+        </div>
+        <nav aria-labelledby="footer-navigation">
+            <h2 id="footer-navigation">Navigasjon</h2>
+            <ul>
+                <li><a href="{{ url_for('home') }}">Forside</a></li>
+                <li><a href="{{ url_for('discover') }}">Utforsk</a></li>
+                <li><a href="{{ url_for('login') }}">Logg inn</a></li>
+                <li><a href="{{ url_for('register') }}">Registrer deg</a></li>
+            </ul>
+        </nav>
+        <nav aria-labelledby="footer-info">
+            <h2 id="footer-info">Trygghet og info</h2>
+            <ul>
+                <li><a href="{{ url_for('site_information', _anchor='trygghet') }}">Retningslinjer og trygghet</a></li>
+                <li><a href="{{ url_for('site_information', _anchor='personvern') }}">Personvern</a></li>
+                <li><a href="https://www.vaagen.vgs.no/hovedmeny/skolen-var/kontakt-oss/kontaktinformasjon/">Kontakt</a></li>
+            </ul>
+        </nav>
+    </div>
+    <div class="site-frame footer-bottom">
+        <span>© 2026 Vågenmatch</span>
+        <span>Et prosjekt for Vågen videregående skole</span>
+    </div>
 </footer>

@@ -1,92 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Min profil | Vågenmatch{% endblock %}
 
-<!DOCTYPE html>
-<html lang="no">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Min profil | Vågen-match</title>
-    {% include "_page_styles.html" %}
-</head>
-<body>
+{% block content %}
+<main id="main-content" class="login-container">
+    <section class="login-card">
+        <div class="match-icon" aria-hidden="true">♡</div>
+        <h1>Min profil</h1>
+        <p class="login-description">
+            Navn, alder, linje og kjønn vises i Oppdag, der andre elever kan finne profilen din.
+        </p>
 
-    {% include "_navbar.html" %}
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="login-error">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
 
-    <main class="login-container">
-        <section class="login-card">
-            <div class="match-icon" aria-hidden="true">♡</div>
-            <h1>Min profil</h1>
-            <p class="login-description">
-                Navn, alder, linje og kjønn vises i Oppdag, der andre elever kan finne profilen din.
-            </p>
+        <form action="{{ url_for('profile') }}" method="POST">
+            <label for="name">Navn</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                maxlength="60"
+                placeholder="Hva heter du?"
+                value="{{ profile.get('name', '') }}"
+                required
+            >
 
-            {% with messages = get_flashed_messages() %}
-                {% for message in messages %}
-                    <p class="login-error">{{ message }}</p>
+            <label for="age">Alder</label>
+            <input
+                type="number"
+                id="age"
+                name="age"
+                min="16"
+                max="67"
+                placeholder="16–67"
+                value="{{ profile.get('age', '') }}"
+                required
+            >
+
+            <label for="linje">Linje og trinn</label>
+            <select id="linje" name="linje" required>
+                <option value="">Velg linje</option>
+                {% for option in linje_options %}
+                    <option value="{{ option }}"
+                        {% if profile.get('linje') == option %}selected{% endif %}>
+                        {{ option }}
+                    </option>
                 {% endfor %}
-            {% endwith %}
+            </select>
 
-            <form action="{{ url_for('profile') }}" method="POST">
-                <label for="name">Navn</label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    maxlength="60"
-                    placeholder="Hva heter du?"
-                    value="{{ profile.get('name', '') }}"
-                    required
-                >
+            <label for="gender">Kjønn</label>
+            <select id="gender" name="gender" required>
+                <option value="">Velg kjønn</option>
+                {% for option in gender_options %}
+                    <option value="{{ option }}"
+                        {% if profile.get('gender') == option %}selected{% endif %}>
+                        {% if option == 'man' %}
+                            Mann
+                        {% elif option == 'women' %}
+                            Kvinne
+                        {% else %}
+                            Annet
+                        {% endif %}
+                    </option>
+                {% endfor %}
+            </select>
 
-                <label for="age">Alder</label>
-                <input
-                    type="number"
-                    id="age"
-                    name="age"
-                    min="16"
-                    max="67"
-                    placeholder="16–67"
-                    value="{{ profile.get('age', '') }}"
-                    required
-                >
+            <button type="submit" class="login-submit">
+                Lagre profil
+            </button>
+        </form>
 
-                <label for="linje">Linje og trinn</label>
-                <select id="linje" name="linje" required>
-                    <option value="">Velg linje</option>
-                    {% for option in linje_options %}
-                        <option value="{{ option }}"
-                            {% if profile.get('linje') == option %}selected{% endif %}>
-                            {{ option }}
-                        </option>
-                    {% endfor %}
-                </select>
-
-                <label for="gender">Kjønn</label>
-                <select id="gender" name="gender" required>
-                    <option value="">Velg kjønn</option>
-                    {% for option in gender_options %}
-                        <option value="{{ option }}"
-                            {% if profile.get('gender') == option %}selected{% endif %}>
-                            {% if option == 'man' %}
-                                Mann
-                            {% elif option == 'women' %}
-                                Kvinne
-                            {% else %}
-                                Annet
-                            {% endif %}
-                        </option>
-                    {% endfor %}
-                </select>
-
-                <button type="submit" class="login-submit">
-                    Lagre profil →
-                </button>
-            </form>
-
-            <p class="login-back">
-                <a href="{{ url_for('discover') }}">Se andre profiler →</a>
-            </p>
-        </section>
-    </main>
-
-</body>
-</html>
+        <p class="login-back">
+            <a href="{{ url_for('discover') }}">Se andre profiler</a>
+        </p>
+    </section>
+</main>
+{% endblock %}

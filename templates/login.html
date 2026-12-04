@@ -1,75 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Logg inn | Vågenmatch{% endblock %}
 
-<!DOCTYPE html>
-<html lang="no">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block content %}
+<main id="main-content" class="login-container">
+    <section class="login-card">
 
-    <title>Logg inn | Vågen-match</title>
+        <div class="match-icon" aria-hidden="true">♡</div>
+        <h1>Logg inn</h1>
 
-    {% include "_page_styles.html" %}
-</head>
-<body class="login-page">
+        <p class="login-description">
+            Se hvem som er på Vågenmatch, og fortsett samtalene dine.
+        </p>
 
-    {% include "_navbar.html" %}
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="login-error" role="alert">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
-    <main class="login-container">
-        <section class="login-card">
+        <form action="{{ url_for('login') }}" method="POST">
 
-            <div class="match-icon" aria-hidden="true">♡</div>
-            <h1>Logg inn</h1>
+            <label for="name">Brukernavn</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Skriv brukernavnet ditt"
+                autocomplete="username"
+                required
+            >
 
-            <p class="login-description">
-                Se hvem som er på Vågenmatch, og fortsett samtalene dine.
-            </p>
+            <label for="password">Passord</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Skriv passordet ditt"
+                autocomplete="current-password"
+                required
+            >
 
-            {% with messages = get_flashed_messages() %}
-                {% if messages %}
-                    {% for message in messages %}
-                        <p class="login-error" role="alert">{{ message }}</p>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
+            <button type="submit" class="login-submit">
+                Logg inn
+            </button>
 
-            <form action="{{ url_for('login') }}" method="POST">
+        </form>
 
-                <label for="name">Brukernavn</label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Skriv brukernavnet ditt"
-                    autocomplete="username"
-                    required
-                >
+        <p class="register-prompt">
+            Ikke registrert ennå?
+            <a href="{{ url_for('register') }}">Registrer deg her!</a>
+        </p>
 
-                <label for="password">Passord</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    placeholder="Skriv passordet ditt"
-                    autocomplete="current-password"
-                    required
-                >
+        <p class="login-back">
+            <a href="/">Tilbake til forsiden</a>
+        </p>
 
-                <button type="submit" class="login-submit">
-                    Logg inn →
-                </button>
-
-            </form>
-
-            <p class="register-prompt">
-                Ikke registrert ennå?
-                <a href="{{ url_for('register') }}">Registrer deg her!</a>
-            </p>
-            
-            <p class="login-back">
-                <a href="/">← Tilbake til forsiden</a>
-            </p>
-
-        </section>
-    </main>
-
-</body>
-</html>
+    </section>
+</main>
+{% endblock %}

@@ -1,1 +1,214 @@
 {% extends "base.html" %}
+{% block title %}Vågenmatch | Møt noen mellom timene{% endblock %}
+{% block head %}
+<meta name="description" content="Sveip, match og bli kjent på tvers av linjene på Vågen videregående skole.">
+{% endblock %}
+
+{% block content %}
+{% set signed_in = session.get('user') %}
+{% set profiles = [
+    ('sofie', 'Sofie', 17, '2MDD', 'Lager spillelister til alt, også matteprøver.'),
+    ('lukas', 'Lukas', 18, '3MK', 'Filmer små øyeblikk og leter etter byens beste toast.'),
+    ('nora', 'Nora', 17, '1KDA', 'Tegner folk på bussen og farger håret på impuls.')
+] %}
+<main id="main-content" class="home-page">
+    <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-photo" aria-hidden="true"></div>
+        <div class="site-frame hero-layout">
+            <div class="hero-intro">
+                <p class="status-tag">Kun for Vågen vgs</p>
+                <h1 id="hero-heading">Møt noen<br class="hero-break"> mellom timene.</h1>
+                <p class="hero-description">Sveip, match og bli kjent med folk fra MDD, MK, KDA og studiespesialisering – rett i lomma.</p>
+                <div class="hero-actions">
+                    {% if signed_in %}
+                    <a class="button button-primary hero-cta" href="{{ url_for('discover') }}">Åpne Vågenmatch</a>
+                    {% else %}
+                    <button id="open-onboarding" class="button button-primary hero-cta" type="button" aria-haspopup="dialog" hidden>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="m3 7 9 6 9-6"/>
+                        </svg>
+                        Kom i gang med skole-e-post
+                    </button>
+                    <noscript><a class="button button-primary hero-cta" href="{{ url_for('register') }}">Opprett profil</a></noscript>
+                    {% endif %}
+                    <a class="staff-link" href="{{ url_for('site_information', _anchor='larere-og-ansatte') }}">Lærer eller ansatt på Vågen? Vi har en egen avdeling for dere også <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+
+            <div id="app-mount">
+                <section id="app-preview" class="app-preview" aria-labelledby="preview-title">
+                    <div class="app-screen">
+                        <header class="preview-header">
+                            <div>
+                                <p>Demo · Fiktive profiler</p>
+                                <h2 id="preview-title">Utforsk</h2>
+                            </div>
+                            <div class="preview-header-actions">
+                                <span id="swipe-count" class="status-tag" aria-label="Profil 1 av 3">1 / 3</span>
+                                <button id="expand-app" class="icon-button" type="button"
+                                        aria-label="Åpne appen i full visning" aria-haspopup="dialog" hidden>
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M8 4H4v4m12-4h4v4m0 8v4h-4m-8 0H4v-4"/>
+                                    </svg>
+                                </button>
+                                <button id="close-app" class="icon-button" type="button" aria-label="Lukk full visning" hidden>
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                                </button>
+                            </div>
+                        </header>
+
+                        <p id="swipe-keys" class="sr-only">Bruk venstre piltast for å hoppe over eller høyre piltast for å like.</p>
+                        <div id="swipe-stage" class="swipe-stage" data-has-next>
+                            {% for id, name, age, line, bio in profiles %}
+                            <article class="swipe-card" data-profile="{{ id }}" data-name="{{ name }}"
+                                     aria-labelledby="name-{{ id }}" aria-describedby="bio-{{ id }} swipe-keys"
+                                     {% if not loop.first %}hidden{% endif %}>
+                                <div class="portrait-art" aria-hidden="true"><span>{{ name[0] }}</span></div>
+                                <span class="swipe-mark swipe-mark-like" aria-hidden="true">Lik</span>
+                                <span class="swipe-mark swipe-mark-pass" aria-hidden="true">Pass</span>
+                                <div class="swipe-copy">
+                                    <span class="profile-line">{{ line }}</span>
+                                    <h3 id="name-{{ id }}">{{ name }}, {{ age }}</h3>
+                                    <p id="bio-{{ id }}">{{ bio }}</p>
+                                </div>
+                            </article>
+                            {% endfor %}
+
+                            <div id="match-overlay" class="match-overlay" role="dialog" aria-labelledby="match-title" hidden>
+                                <div class="match-card">
+                                    <span class="match-symbol" aria-hidden="true">
+                                        <svg class="icon" viewBox="0 0 24 24"><use href="#account-heart"/></svg>
+                                    </span>
+                                    <h3 id="match-title">Det er en match!</h3>
+                                    <p id="match-note"></p>
+                                    <button id="continue-deck" class="button button-primary" type="button">Fortsett å sveipe</button>
+                                </div>
+                            </div>
+
+                            <div id="deck-end" class="deck-end" hidden>
+                                <h3>Du har sett alle tre.</h3>
+                                <p id="deck-result"></p>
+                                <button id="reset-deck" class="button button-secondary" type="button">Start på nytt</button>
+                            </div>
+                        </div>
+
+                        <div id="swipe-controls" class="swipe-actions" hidden>
+                            <div class="swipe-buttons">
+                                <button id="pass-profile" class="icon-button swipe-button" type="button" aria-label="Pass" title="Pass">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                                </button>
+                                <button id="like-profile" class="button button-primary swipe-button" type="button" aria-label="Lik" title="Lik">
+                                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#account-heart"/></svg>
+                                </button>
+                            </div>
+                            <p>Sveip eller bruk knappene.</p>
+                        </div>
+                        <p id="swipe-announcement" class="sr-only" role="status"></p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section" aria-labelledby="why-title">
+        <div class="site-frame">
+            <header class="landing-section-header">
+                <p class="status-tag">Skapt for Vågen</p>
+                <h2 id="why-title">Mer enn bare en swipe-app.</h2>
+            </header>
+            <div class="bento-grid">
+                <article class="bento-card bento-featured">
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M3 5h3a4 4 0 0 1 3.4 1.9l5.2 8.2A4 4 0 0 0 18 17h3m-4-4 4 4-4 4M3 19h3a4 4 0 0 0 3.4-1.9l5.2-8.2A4 4 0 0 1 18 7h3m-4-4 4 4-4 4"/>
+                        </svg>
+                    </span>
+                    <svg class="bento-paths" viewBox="0 0 260 140" fill="none" aria-hidden="true">
+                        <path d="M0 115h34c38 0 44-74 82-74h144M0 68h56c44 0 50 43 94 43h110M0 20h28c38 0 44 47 82 47h150"/>
+                        <circle cx="116" cy="41" r="7"/><circle cx="56" cy="68" r="7"/><circle cx="150" cy="111" r="7"/>
+                    </svg>
+                    <div class="bento-copy">
+                        <h3>På tvers av linjene</h3>
+                        <p>Bli kjent med folk du sjelden møter mellom auditoriet, medielabben og Kokongen.</p>
+                    </div>
+                </article>
+                <article class="bento-card">
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M12 22s7-3 7-9V6l-7-3-7 3v7c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </span>
+                    <div class="bento-copy">
+                        <h3>100 % verifisert skolemiljø</h3>
+                        <p>Når skoleverifisering åpner, får bare verifiserte Vågen-kontoer med <span class="email-domain">@skole.rogfk.no</span> tilgang.</p>
+                    </div>
+                </article>
+                <article class="bento-card">
+                    <span class="feature-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.6-3.2A8.5 8.5 0 1 1 21 11.5ZM8 10h8m-8 4h5"/>
+                        </svg>
+                    </span>
+                    <div class="bento-copy">
+                        <h3>Null klein smalltalk</h3>
+                        <p>Vågen-icebreakere og Fellesprat, en felles feed for det som skjer på skolen, er på vei.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section steps-section" aria-labelledby="steps-title">
+        <div class="site-frame">
+            <header class="landing-section-header">
+                <h2 id="steps-title">Slik funker det.</h2>
+            </header>
+            <ol class="landing-steps" role="list">
+                <li>
+                    <span class="step-number" aria-hidden="true">01.</span>
+                    <h3>Verifiser med skole-e-post</h3>
+                    <p>Når skoleverifisering åpner, bekrefter du Vågen-kontoen din med skole-e-posten.</p>
+                </li>
+                <li>
+                    <span class="step-number" aria-hidden="true">02.</span>
+                    <h3>Vis frem linjen og stilen din</h3>
+                    <p>Legg til linjen din, og velg hvordan du vil presentere deg.</p>
+                </li>
+                <li>
+                    <span class="step-number" aria-hidden="true">03.</span>
+                    <h3>Match og møtes i friminuttet</h3>
+                    <p>Prøv en match i demoen. Når matching åpner, kan du si hei og avtale å møtes på Vågen.</p>
+                </li>
+            </ol>
+            <div class="closing-cta">
+                <h3>Klar for å se hvem som er på?</h3>
+                <a class="button button-primary" href="{{ url_for('profile' if signed_in else 'register') }}">Opprett profil</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<dialog id="full-app" class="dialog app-dialog" aria-label="Appforhåndsvisning i full visning"></dialog>
+{% if not signed_in %}
+<dialog id="onboarding" class="dialog" aria-labelledby="onboarding-title">
+    <div class="dialog-header">
+        <h2 id="onboarding-title">Skole-e-post</h2>
+        <form method="dialog">
+            <button class="icon-button" type="submit" aria-label="Lukk oppstart">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+        </form>
+    </div>
+    <p>Registrering med skole-e-post kommer senere. Du kan prøve sveipedemoen nå.</p>
+    <div class="dialog-actions">
+        <button id="onboarding-preview" class="button button-primary" type="button">Prøv appen</button>
+        <a class="button button-secondary" href="{{ url_for('login') }}">Logg inn med brukernavn</a>
+    </div>
+</dialog>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>
+{% endblock %}

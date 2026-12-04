@@ -14,14 +14,16 @@
 
     document.addEventListener("DOMContentLoaded", () => {
         const toggle = document.getElementById("themeToggle");
-        const icon = toggle.firstElementChild;
+        const moon = toggle.querySelector('[data-theme-icon="light"]');
+        const sun = toggle.querySelector('[data-theme-icon="dark"]');
         const currentTheme = () => root.dataset.theme || (systemTheme.matches ? "dark" : "light");
 
         const updateToggle = () => {
             const dark = currentTheme() === "dark";
-            toggle.setAttribute("aria-pressed", String(dark));
+            toggle.setAttribute("aria-checked", String(dark));
             toggle.title = dark ? "Bytt til lyst tema" : "Bytt til mørkt tema";
-            icon.textContent = dark ? "☀" : "☾";
+            moon.toggleAttribute("hidden", dark);
+            sun.toggleAttribute("hidden", !dark);
         };
 
         toggle.addEventListener("click", () => {

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Trygghet og personvern | Vågenmatch{% endblock %}
+
+{% block content %}
+<main id="main-content" class="site-frame information-page">
+    <h1>Trygghet og personvern</h1>
+
+    <section class="info-card" id="trygghet" aria-labelledby="safety-heading">
+        <h2 id="safety-heading">Retningslinjer og trygghet</h2>
+        <p>Vis respekt, respekter andres grenser og spør før du deler bilder eller meldinger fra andre.</p>
+        <p>Ta kontakt med en lærer eller rådgiver på skolen hvis du opplever noe ubehagelig.</p>
+    </section>
+
+    <section class="info-card" id="personvern" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">Personvern</h2>
+        <p>Vågenmatch lagrer brukernavn, en passordhash og opplysningene du legger inn på profilen din. Innloggede brukere kan se ferdige profiler i Oppdag. Private meldinger lagres slik at deltakerne kan lese samtalen senere.</p>
+        <p>Du kan endre profilopplysningene under <a href="{{ url_for('profile') }}">Min profil</a>.</p>
+    </section>
+
+    <section class="info-card" id="larere-og-ansatte" aria-labelledby="staff-heading">
+        <h2 id="staff-heading">For lærere og ansatte</h2>
+        <p>Vi planlegger et eget kollegaområde på Vågenmatch, adskilt fra elevenes profiler og matching.</p>
+    </section>
+</main>
+{% endblock %}
