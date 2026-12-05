@@ -11,10 +11,11 @@
         error.hidden = false;
     }
 
-    function renderMessage(message) {
+    function renderMessage(message, live = false) {
         const item = document.createElement("p");
         item.className = `dm-message ${message.sender_id === config.currentUsername ? "sent" : "received"}`;
         item.textContent = message.content;
+        item.toggleAttribute("data-live", live);
         messages.appendChild(item);
     }
 
@@ -25,7 +26,7 @@
             }
             return response.json();
         })
-        .then(history => history.forEach(renderMessage))
+        .then(history => history.forEach(message => renderMessage(message)))
         .catch(loadError => showError(loadError.message));
 
     socket.on("connect", function () {
@@ -34,7 +35,7 @@
         });
     });
 
-    socket.on("private_message", renderMessage);
+    socket.on("private_message", message => renderMessage(message, true));
     socket.on("chat_error", data => showError(data.message));
 
     form.addEventListener("submit", function (event) {

@@ -21,6 +21,7 @@
     let position = 0;
     let likes = 0;
     let swipe = null;
+    let releaseMotion = null;
     let swipeNeedsTap = false;
 
     function showPosition() {
@@ -55,9 +56,8 @@
         else card.focus({ preventScroll: true });
 
         if (!reducedMotion.matches) {
-            const offset = direction === "like" ? "-1.5rem" : "1.5rem";
             card.animate(
-                [{ transform: `translateX(${offset})`, opacity: .7 }, { transform: "none", opacity: 1 }],
+                [{ translate: "1.5rem 0", scale: .97, opacity: 0 }, { translate: "0 0", scale: 1, opacity: 1 }],
                 { duration: 200, easing: "ease-out" }
             );
         }
@@ -65,9 +65,10 @@
 
     function choose(direction) {
         const card = cards[position];
-        if (!card || !match.hidden) return;
+        if (!card || !match.hidden || releaseMotion?.direction) return;
         const focused = document.activeElement;
         clearSwipe();
+        cancelRelease();
         if (direction === "pass") {
             advance(direction, focused);
             return;
@@ -147,14 +148,75 @@
         if (type !== "touch" && card.hasPointerCapture(id)) card.releasePointerCapture(id);
         card.removeAttribute("data-dragging");
         card.removeAttribute("data-drag-direction");
-        card.style.removeProperty("--drag-x");
-        card.style.removeProperty("--drag-rotation");
+        card.style.removeProperty("transform");
+    }
+
+    function cancelRelease() {
+        releaseMotion?.animation.cancel();
+        releaseMotion = null;
+    }
+
+    function cardTransform(offset) {
+        const angle = Math.max(-8, Math.min(8, offset * .087));
+        return `translateX(${offset}px) rotate(${angle}deg)`;
+    }
+
+    function trackSwipe(event) {
+        const delta = (event.clientX - swipe.x) * .48;
+        const edge = swipe.threshold * .48;
+        const excess = Math.max(0, Math.abs(delta) - edge);
+        const travel = swipe.width * .35;
+        // Beyond the action threshold, each extra pixel moves the card less.
+        const resisted = Math.abs(delta) - excess + excess / (1 + excess / travel);
+        swipe.offset = swipe.entryX + Math.sign(delta) * resisted;
+
+        const samples = swipe.samples;
+        while (samples.length && event.timeStamp - samples[0].time > 80) samples.shift();
+        samples.push({ offset: swipe.offset, time: event.timeStamp });
+        const elapsed = event.timeStamp - samples[0].time;
+        return elapsed > 0 ? (swipe.offset - samples[0].offset) * 1000 / elapsed : 0;
+    }
+
+    function releaseSwipe(velocity = 0, direction = null) {
+        const { card, offset, width } = swipe;
+        clearSwipe();
+        if (reducedMotion.matches || (!offset && !velocity && !direction)) {
+            if (direction) choose(direction);
+            return;
+        }
+
+        const destination = direction ? (width + 32) * (direction === "like" ? 1 : -1) : 0;
+        const duration = direction ? 320 : 500;
+        const stiffness = direction ? 24 : 17;
+        const distance = offset - destination;
+        // Sample a critically damped spring using the card's displayed release velocity.
+        const frames = Array.from({ length: 31 }, (_, frame) => {
+            if (frame === 30) return { transform: cardTransform(destination) };
+            const time = (frame / 30) * (duration / 1000);
+            const displacement = (distance + (velocity + stiffness * distance) * time) * Math.exp(-stiffness * time);
+            return { transform: cardTransform(destination + displacement) };
+        });
+        const animation = card.animate(frames, { duration, fill: "forwards" });
+        releaseMotion = { animation, direction };
+        animation.onfinish = () => {
+            cancelRelease();
+            if (direction) choose(direction);
+        };
     }
 
     stage.addEventListener("pointerdown", (event) => {
         const card = cards[position];
-        if (swipe || !card?.contains(event.target) || !match.hidden || !event.isPrimary || event.button !== 0) return;
-        swipe = { card, id: event.pointerId, type: event.pointerType, x: event.clientX, y: event.clientY, horizontal: false };
+        if (swipe || releaseMotion?.direction || !card?.contains(event.target) || !match.hidden ||
+            !event.isPrimary || event.button !== 0) return;
+        const entryX = releaseMotion ? new DOMMatrixReadOnly(getComputedStyle(card).transform).m41 : 0;
+        cancelRelease();
+        if (entryX) card.style.transform = cardTransform(entryX);
+        const width = card.offsetWidth;
+        swipe = {
+            card, id: event.pointerId, type: event.pointerType, x: event.clientX, y: event.clientY,
+            horizontal: false, entryX, offset: entryX, width, threshold: Math.min(80, width * .22),
+            samples: [{ offset: entryX, time: event.timeStamp }],
+        };
         if (event.pointerType !== "touch") card.setPointerCapture(event.pointerId);
     });
     stage.addEventListener("pointermove", (event) => {
@@ -165,7 +227,7 @@
 
         if (!swipe.horizontal) {
             if (Math.abs(y) > 12 && Math.abs(y) > distance) {
-                clearSwipe();
+                releaseSwipe();
                 return;
             }
             if (distance < 12 || distance <= Math.abs(y)) return;
@@ -176,27 +238,27 @@
         card.setAttribute("data-dragging", "");
         if (distance > 32) card.dataset.dragDirection = x > 0 ? "like" : "pass";
         else card.removeAttribute("data-drag-direction");
-        if (!reducedMotion.matches) {
-            card.style.setProperty("--drag-x", `${x * .48}px`);
-            card.style.setProperty("--drag-rotation", `${Math.max(-8, Math.min(8, x / 24))}deg`);
-        }
+        trackSwipe(event);
+        if (!reducedMotion.matches) card.style.transform = cardTransform(swipe.offset);
     });
     stage.addEventListener("pointerup", (event) => {
         if (swipe?.id !== event.pointerId) return;
-        const { card, horizontal } = swipe;
+        const { horizontal, threshold } = swipe;
         const x = event.clientX - swipe.x;
-        const threshold = Math.min(80, card.offsetWidth * .22);
-        clearSwipe();
-        if (horizontal && Math.abs(x) >= threshold) {
-            swipeNeedsTap = event.pointerType === "touch";
-            choose(x > 0 ? "like" : "pass");
-        }
+        const direction = horizontal && Math.abs(x) >= threshold ? (x > 0 ? "like" : "pass") : null;
+        if (direction) swipeNeedsTap = event.pointerType === "touch";
+        releaseSwipe(horizontal ? trackSwipe(event) : 0, direction);
     });
     for (const type of ["pointercancel", "lostpointercapture"]) {
         stage.addEventListener(type, (event) => {
-            if (swipe?.id === event.pointerId) clearSwipe();
+            if (swipe?.id === event.pointerId) releaseSwipe();
         });
     }
+    reducedMotion.addEventListener("change", () => {
+        if (!reducedMotion.matches) return;
+        swipe?.card.style.removeProperty("transform");
+        releaseMotion?.animation.finish();
+    });
 
     function openFullApp(trigger) {
         returnFocus = trigger;

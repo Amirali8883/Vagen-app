@@ -2,6 +2,7 @@
 {% block title %}Vågenmatch | Møt noen mellom timene{% endblock %}
 {% block head %}
 <meta name="description" content="Sveip, match og bli kjent på tvers av linjene på Vågen videregående skole.">
+<link rel="preload" as="image" href="{{ url_for('static', filename='images/school-background.webp') }}">
 {% endblock %}
 
 {% block content %}
@@ -64,7 +65,9 @@
                             <article class="swipe-card" data-profile="{{ id }}" data-name="{{ name }}"
                                      aria-labelledby="name-{{ id }}" aria-describedby="bio-{{ id }} swipe-keys"
                                      {% if not loop.first %}hidden{% endif %}>
+                                {% if id != 'sofie' %}
                                 <div class="portrait-art" aria-hidden="true"><span>{{ name[0] }}</span></div>
+                                {% endif %}
                                 <span class="swipe-mark swipe-mark-like" aria-hidden="true">Lik</span>
                                 <span class="swipe-mark swipe-mark-pass" aria-hidden="true">Pass</span>
                                 <div class="swipe-copy">
@@ -95,10 +98,10 @@
 
                         <div id="swipe-controls" class="swipe-actions" hidden>
                             <div class="swipe-buttons">
-                                <button id="pass-profile" class="icon-button swipe-button" type="button" aria-label="Pass" title="Pass">
+                                <button id="pass-profile" class="icon-button swipe-button" type="button" aria-label="Pass" data-tooltip="Pass">
                                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
                                 </button>
-                                <button id="like-profile" class="button button-primary swipe-button" type="button" aria-label="Lik" title="Lik">
+                                <button id="like-profile" class="button button-primary swipe-button" type="button" aria-label="Lik" data-tooltip="Lik">
                                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#account-heart"/></svg>
                                 </button>
                             </div>
@@ -119,18 +122,12 @@
             </header>
             <div class="bento-grid">
                 <article class="bento-card bento-featured">
-                    <span class="feature-icon" aria-hidden="true">
-                        <svg class="icon" viewBox="0 0 24 24">
-                            <path d="M3 5h3a4 4 0 0 1 3.4 1.9l5.2 8.2A4 4 0 0 0 18 17h3m-4-4 4 4-4 4M3 19h3a4 4 0 0 0 3.4-1.9l5.2-8.2A4 4 0 0 1 18 7h3m-4-4 4 4-4 4"/>
-                        </svg>
-                    </span>
-                    <svg class="bento-paths" viewBox="0 0 260 140" fill="none" aria-hidden="true">
-                        <path d="M0 115h34c38 0 44-74 82-74h144M0 68h56c44 0 50 43 94 43h110M0 20h28c38 0 44 47 82 47h150"/>
-                        <circle cx="116" cy="41" r="7"/><circle cx="56" cy="68" r="7"/><circle cx="150" cy="111" r="7"/>
-                    </svg>
+                    <img class="campus-photo" src="{{ url_for('static', filename='images/vagen-passage.jpg') }}"
+                         width="1024" height="683" alt="Gangbroen over passasjen ved Vågen"
+                         loading="lazy" decoding="async">
                     <div class="bento-copy">
                         <h3>På tvers av linjene</h3>
-                        <p>Bli kjent med folk du sjelden møter mellom auditoriet, medielabben og Kokongen.</p>
+                        <p>Bli kjent med folk fra andre linjer som du ellers bare ser på vei mellom byggene.</p>
                     </div>
                 </article>
                 <article class="bento-card">
@@ -175,15 +172,29 @@
                     <h3>Vis frem linjen og stilen din</h3>
                     <p>Legg til linjen din, og velg hvordan du vil presentere deg.</p>
                 </li>
-                <li>
-                    <span class="step-number" aria-hidden="true">03.</span>
-                    <h3>Match og møtes i friminuttet</h3>
-                    <p>Prøv en match i demoen. Når matching åpner, kan du si hei og avtale å møtes på Vågen.</p>
+                <li class="break-step">
+                    <div class="break-step-copy">
+                        <span class="step-number" aria-hidden="true">03.</span>
+                        <h3>Match og møtes i friminuttet</h3>
+                        <p>Prøv en match i demoen. Når matching åpner, kan dere si hei over lunsjen i kantina.</p>
+                    </div>
+                    <div class="break-step-photo">
+                        <img src="{{ url_for('static', filename='images/vagen-cafeteria.webp') }}"
+                             width="1440" height="1022" alt="Røde og blå stoler i kantina på Vågen"
+                             loading="lazy" decoding="async">
+                    </div>
                 </li>
             </ol>
             <div class="closing-cta">
-                <h3>Klar for å se hvem som er på?</h3>
-                <a class="button button-primary" href="{{ url_for('profile' if signed_in else 'register') }}">Opprett profil</a>
+                <div class="closing-copy">
+                    <h3>Klar for å se hvem som er på?</h3>
+                    <a class="button button-primary" href="{{ url_for('profile' if signed_in else 'register') }}">Opprett profil</a>
+                </div>
+                <div class="closing-photo">
+                    <img src="{{ url_for('static', filename='images/vagen-waterfront.jpg') }}"
+                         width="1466" height="825" alt="Skolebygget og de brede trappene langs vannet"
+                         loading="lazy" decoding="async">
+                </div>
             </div>
         </div>
     </section>

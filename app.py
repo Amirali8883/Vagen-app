@@ -218,7 +218,7 @@ def register():
                 (username, generate_password_hash(password), date.today())
             )
 
-        flash("Kontoen din er opprettet! Du kan logge inn.")
+        flash("Kontoen din er opprettet! Du kan logge inn.", "success")
         return redirect(url_for("login"))
 
     return render_template("register.html")
@@ -241,7 +241,7 @@ def login():
             session["user"] = user[0]
             return redirect(url_for("user"))
 
-        flash("Feil brukernavn eller passord.")
+        flash("Feil brukernavn eller passord.", "invalid-credentials")
         return redirect(url_for("login"))
 
     return render_template("login.html")

@@ -130,6 +130,21 @@ Jeg har lagt vekt på:
 
 Målet er at brukeren skal forstå hva appen gjør uten å måtte lese mye informasjon først.
 
+### Animasjonsregler
+
+- Nye flater starter på skala `0.97` og opasitet `0`. Ved trykk går knapper til `scale: 0.97` med `150ms ease-out`.
+- Ved avvist innlogging blir passordfeltet rødt og ristes horisontalt over `360ms` med avstandene `0, -10, 10, -6, 6, -3, 0px`.
+- Skyv inn neste eller forrige steg fra retningen brukeren beveger seg i. Bruk `transform` til bevegelse og `interpolate-size: allow-keywords` for høydeoverganger til `auto` i trekkspill.
+- Slå av overganger med `.theme-switching` under temabytte. Vent før første verktøytips, og vis de neste umiddelbart mens verktøytipsene er aktive.
+- Bruk slippfarten som startfart i en dempet fjær ved sveip og dra. La motstanden øke gradvis forbi begge ender av en karusell.
+- Respekter `prefers-reduced-motion` for bevegelse og animasjoner. Vis fortsatt feilmeldinger og andre tilstander.
+
+Foto på forsiden:
+
+- Kantina, foto av Ole Harald Dale for [Bygg.no](https://byggeprosjekter.bygg.no/2010-bildekarusell-prosjekter/vagen-vgs/2443351).
+- Passasjen, foto fra [Sandnes kulturskole](https://www.sandneskulturskole.no/om-oss/her-finner-du-oss/).
+- Skolebygget ved vannet, foto av Hyperfox246 på [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:V%C3%A5gen_VGS.jpg) (CC0).
+
 ## 9. Hva som fungerer bra
 
 Det som fungerer bra i løsningen er:

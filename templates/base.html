@@ -13,22 +13,17 @@
             <symbol id="account-heart" viewBox="0 0 24 24">
                 <path d="m12 20-7.1-7a4.7 4.7 0 0 1 6.6-6.7l.5.5.5-.5a4.7 4.7 0 0 1 6.6 6.7L12 20Z"/>
             </symbol>
-            <filter id="school-logo-cutout" x="0" y="0" width="100%" height="100%"
-                    primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+            <filter id="school-logo-cutout" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
                 <!-- Use the white paper as the transparency mask. -->
                 <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.3333 -.3333 -.3334 0 1"/>
                 <feComponentTransfer result="logo-mask">
                     <feFuncA type="linear" slope="8" intercept="-.32"/>
                 </feComponentTransfer>
-                <feComposite in="SourceGraphic" in2="logo-mask" operator="in" result="logo"/>
-                <!-- Retint the lettering beneath the colored mark for light and dark surfaces. -->
-                <feFlood x="0" y="64%" width="100%" height="36%" flood-color="currentColor" result="wordmark-ink"/>
-                <feComposite in="logo" in2="wordmark-ink" operator="out" result="school-mark"/>
-                <feComposite in="wordmark-ink" in2="logo-mask" operator="in" result="school-wordmark"/>
-                <feMerge>
-                    <feMergeNode in="school-mark"/>
-                    <feMergeNode in="school-wordmark"/>
-                </feMerge>
+                <feComposite in="SourceGraphic" in2="logo-mask" operator="in"/>
+            </filter>
+            <filter id="school-logo-ink" x="0" y="0" width="100%" height="100%">
+                <feFlood flood-color="currentColor" result="ink"/>
+                <feComposite in="ink" in2="SourceGraphic" operator="in"/>
             </filter>
         </defs>
     </svg>

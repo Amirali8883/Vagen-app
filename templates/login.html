@@ -12,13 +12,17 @@
             Se hvem som er på Vågenmatch, og fortsett samtalene dine.
         </p>
 
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
-                {% for message in messages %}
-                    <p class="login-error" role="alert">{{ message }}</p>
-                {% endfor %}
+        {% set credential_errors = get_flashed_messages(category_filter=['invalid-credentials']) %}
+        {% if credential_errors %}
+            <p id="login-credentials-error" class="login-error" role="alert">{{ credential_errors[-1] }}</p>
+        {% endif %}
+        {% for category, message in get_flashed_messages(with_categories=true) if category != 'invalid-credentials' %}
+            {% if category == 'success' %}
+                <p class="login-notice" role="status">{{ message }}</p>
+            {% else %}
+                <p class="login-error" role="alert">{{ message }}</p>
             {% endif %}
-        {% endwith %}
+        {% endfor %}
 
         <form action="{{ url_for('login') }}" method="POST">
 
@@ -39,6 +43,7 @@
                 name="password"
                 placeholder="Skriv passordet ditt"
                 autocomplete="current-password"
+                {% if credential_errors %}aria-invalid="true" aria-describedby="login-credentials-error"{% endif %}
                 required
             >
 
@@ -59,4 +64,13 @@
 
     </section>
 </main>
+{% if credential_errors %}
+<script>
+    document.getElementById('password').addEventListener('input', (event) => {
+        event.currentTarget.removeAttribute('aria-invalid');
+        event.currentTarget.removeAttribute('aria-describedby');
+        document.getElementById('login-credentials-error').hidden = true;
+    }, { once: true });
+</script>
+{% endif %}
 {% endblock %}
