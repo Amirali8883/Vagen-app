@@ -1,0 +1,59 @@
+/* Account and profile forms */
+
+.login-container {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    padding: 3rem 1rem 4rem;
+}
+.login-card {
+    width: min(100%, 29rem);
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+    border-block-start: 3px solid var(--accent);
+    box-shadow: 0 1rem 3rem var(--shadow);
+}
+.login-card h1 {
+    margin-block-end: .5rem;
+    font-size: clamp(1.875rem, 5vw, 2.5rem);
+    letter-spacing: -.045em;
+    line-height: 1.15;
+}
+.login-description { margin-block-end: 1rem; color: var(--muted); }
+.match-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    margin-block-end: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+}
+.login-card label {
+    display: block;
+    margin: 1rem 0 .5rem;
+    font-weight: 650;
+}
+
+.login-card input[aria-invalid="true"] {
+    border-color: var(--error-border);
+    background: var(--error-surface);
+}
+.login-submit { width: 100%; margin-block-start: 1.5rem; }
+
+.login-notice { color: var(--muted); }
+.login-back, .register-prompt { margin-block-start: 1rem; color: var(--muted); }
+.login-back a, .register-prompt a { color: var(--text); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .login-card, .match-icon { transition: background-color .22s, border-color .22s, color .22s; }
+    .login-card #password[aria-invalid="true"] { animation: password-shake 360ms ease-out; }
+    @keyframes password-shake {
+        0%, 100% { transform: translateX(0); }
+        16.667% { transform: translateX(-10px); }
+        33.333% { transform: translateX(10px); }
+        50% { transform: translateX(-6px); }
+        66.667% { transform: translateX(6px); }
+        83.333% { transform: translateX(-3px); }
+    }
+}

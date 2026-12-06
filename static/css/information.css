@@ -1,0 +1,26 @@
+/* Safety and privacy information */
+
+.information-page {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 52rem;
+    padding-block: 3rem 4rem;
+}
+
+.info-card {
+    display: grid;
+    gap: .5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    scroll-margin-block-start: 1rem;
+}
+
+.info-card h2 { font-size: 1.25rem; }
+.info-card p { color: var(--muted); }
+.info-card a { color: var(--text); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .info-card { transition: background-color .22s, border-color .22s, color .22s; }
+}

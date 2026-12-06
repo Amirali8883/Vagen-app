@@ -1,0 +1,250 @@
+/* Swipe preview */
+
+.app-preview {
+    inline-size: min(100%, 25rem);
+    margin-inline: auto;
+    padding: .5rem;
+    border-radius: 2rem;
+    background-color: var(--phone-frame);
+    box-shadow: 0 1.5rem 3rem var(--shadow);
+}
+
+.app-screen {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 34rem;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background-color: var(--surface);
+    color: var(--text);
+}
+.app-screen button { touch-action: manipulation; }
+
+.preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 5rem;
+    padding: .5rem 1rem;
+}
+
+.preview-header p { color: var(--muted); font-size: .875rem; }
+.preview-header h2 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -.035em; }
+
+.preview-header-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.preview-header-actions .status-tag { padding-inline: .5rem; white-space: nowrap; }
+
+.swipe-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    flex: 1;
+    min-block-size: 21rem;
+    margin: .5rem 1rem;
+}
+
+.swipe-stage[data-has-next]::before {
+    position: absolute;
+    z-index: -1;
+    inset: -8px .5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    content: "";
+}
+
+.swipe-card {
+    position: relative;
+    isolation: isolate;
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+    overflow: clip;
+    border-radius: var(--radius);
+    background-color: var(--portrait-base);
+    background-image: var(--portrait-gradient);
+    color: white;
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y pinch-zoom;
+}
+.swipe-card:focus-visible { outline-color: white; outline-offset: -.25rem; }
+.swipe-card[data-dragging] { cursor: grabbing; }
+.swipe-card[data-profile="sofie"] {
+    --portrait-base: hsl(323 31% 35%);
+    --portrait-gradient:
+        linear-gradient(124deg, hsl(318 39% 20% / .5) 5%, transparent 45%),
+        linear-gradient(124deg, transparent 34%, hsl(349 85% 88% / .54) 56%, transparent 78%),
+        radial-gradient(ellipse at 81% 8%, hsl(18 76% 84%), transparent 62%),
+        linear-gradient(148deg, hsl(324 44% 36%), hsl(340 58% 63%) 55%, hsl(311 32% 38%));
+}
+.swipe-card[data-profile="lukas"] {
+    --portrait-base: hsl(175 58% 28%);
+    --portrait-gradient:
+        radial-gradient(ellipse at 77% 5%, hsl(153 66% 71%), transparent 62%),
+        linear-gradient(145deg, hsl(166 70% 37%), hsl(191 72% 24%) 87%);
+}
+.swipe-card[data-profile="nora"] {
+    --portrait-base: hsl(350 53% 41%);
+    --portrait-gradient:
+        radial-gradient(ellipse at 85% 7%, hsl(42 97% 68%), transparent 59%),
+        linear-gradient(143deg, hsl(27 90% 59%), hsl(345 60% 40%) 82%);
+}
+.swipe-card::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    background: linear-gradient(180deg, transparent 31%, hsl(321 31% 11% / .5) 59%, hsl(313 26% 8% / .94));
+}
+.portrait-art {
+    position: absolute;
+    z-index: -2;
+    inset: 0 0 18%;
+    display: grid;
+    place-items: center;
+    rotate: -8deg;
+}
+.portrait-art::before, .portrait-art::after {
+    position: absolute;
+    inset: 4% 13%;
+    border: 1px solid hsl(0 0% 100% / .4);
+    border-radius: 48%;
+    content: "";
+}
+.portrait-art::after { inset: 12% 7%; rotate: 20deg; border-color: hsl(0 0% 100% / .24); }
+.portrait-art span {
+    color: hsl(0 0% 100% / .39);
+    font-size: clamp(8rem, 17vw, 13rem);
+    font-weight: 900;
+    letter-spacing: -.08em;
+    line-height: 1;
+}
+.swipe-copy { display: grid; justify-items: start; gap: .5rem; }
+.swipe-copy h3 { font-size: 2rem; font-weight: 800; letter-spacing: -.05em; line-height: 1.12; }
+.swipe-copy p { max-inline-size: 25ch; line-height: 1.45; }
+.profile-line, .swipe-mark {
+    padding: .25rem .5rem;
+    border-radius: var(--pill);
+    background: hsl(313 26% 12% / .92);
+    color: white;
+    font-size: .875rem;
+    font-weight: 730;
+}
+.swipe-mark {
+    position: absolute;
+    inset-block-start: 1rem;
+    display: none;
+    border: 1px solid currentColor;
+}
+.swipe-mark-like { inset-inline-start: 1rem; }
+.swipe-mark-pass { inset-inline-end: 1rem; }
+.swipe-card[data-drag-direction="like"] .swipe-mark-like,
+.swipe-card[data-drag-direction="pass"] .swipe-mark-pass { display: block; }
+
+.swipe-actions {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    padding: .5rem 1rem 1rem;
+    color: var(--muted);
+    font-size: .875rem;
+}
+.swipe-buttons { display: flex; gap: 1rem; }
+.swipe-button {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    padding: 0;
+}
+.swipe-button .icon { inline-size: 1.5rem; block-size: 1.5rem; }
+.swipe-button:disabled { cursor: default; opacity: .55; }
+
+.match-overlay, .deck-end {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: center;
+    border-radius: var(--radius);
+}
+.match-overlay {
+    z-index: 1;
+    padding: 1rem;
+    background: hsl(313 26% 8% / .7);
+}
+.match-card, .deck-end {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: .5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+.match-card h3, .deck-end h3 { font-size: 1.5rem; letter-spacing: -.04em; line-height: 1.15; }
+.match-card p, .deck-end p { color: var(--muted); }
+.match-card .button, .deck-end .button { margin-block-start: .5rem; }
+
+.match-symbol { margin-block-end: .5rem; background: var(--accent); color: var(--on-accent); }
+.deck-end { background: var(--field); }
+
+/* Onboarding and full-screen preview dialogs */
+
+.dialog {
+    width: min(calc(100% - 2rem), 29rem);
+    max-block-size: calc(100dvh - 2rem);
+    padding: 1.5rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+}
+.dialog::backdrop { background: hsl(313 27% 6% / .76); }
+.dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.dialog h2 { font-size: 1.5rem; letter-spacing: -.04em; }
+.dialog p { color: var(--muted); }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: 1rem; }
+
+.app-dialog { padding: 0; }
+.app-dialog .app-preview { inline-size: 100%; padding: 0; box-shadow: none; }
+.app-dialog .app-screen { border-radius: 0; }
+html:has(dialog[open]) { overflow: hidden; }
+
+@media (max-width: 36rem) {
+    .app-dialog {
+        width: 100%;
+        max-width: none;
+        height: 100dvh;
+        max-block-size: none;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+    .app-dialog .app-screen { min-block-size: 100dvh; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :is(.app-preview, .app-screen, .match-card, .deck-end, .dialog) {
+        transition: background-color .22s, border-color .22s, color .22s;
+    }
+    .swipe-button:hover:not(:disabled) { transform: translateY(-.25rem); }
+    .swipe-button {
+        transition: scale 150ms ease-out, transform .2s ease, box-shadow .2s ease,
+            background-color .22s;
+    }
+
+    .dialog[open], .match-overlay:not([hidden]) .match-card, .deck-end:not([hidden]) {
+        animation: ui-enter .22s ease-out both;
+    }
+}
+
+@media (forced-colors: active) {
+    .swipe-card { border: 1px solid CanvasText; }
+    .swipe-card:focus-visible { outline-color: CanvasText; }
+}

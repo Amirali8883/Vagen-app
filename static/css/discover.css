@@ -1,0 +1,32 @@
+/* Discover profiles */
+
+.main-container { width: var(--frame); margin-inline: auto; }
+.how-section { padding-block: 3rem 4rem; }
+
+.discover-intro {
+    max-inline-size: 34rem;
+    margin-block-end: 1.5rem;
+    color: var(--muted);
+}
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.step-card { padding: 1.5rem; }
+.step-card h3 { margin-block-end: .5rem; font-size: 1.125rem; }
+.step-card p { color: var(--muted); }
+.step-card .get-started-btn { margin-block-start: 1rem; }
+
+@media (max-width: 51rem) {
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 36rem) {
+    .steps { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .step-card { transition: background-color .22s, border-color .22s, color .22s; }
+}

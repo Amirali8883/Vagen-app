@@ -46,12 +46,22 @@ kontrollere passord-hasher.
 │   ├── base.html          # Felles HTML-ramme for forsiden
 │   └── _navbar.html       # Felles navigasjonsmeny
 ├── static/
-│   ├── css/style.css      # Stil og layout
+│   ├── css/               # Felles og sidespesifikke stilark
 │   └── js/chat.js         # Klientkode for privat chat
 ├── Dockerfile             # Image for webapplikasjonen
 ├── docker-compose.yml     # Web- og PostgreSQL-tjeneste
 └── pyproject.toml         # Python-avhengigheter og prosjektmetadata
 ```
+
+### Stilark
+
+`static/css/style.css` inneholder felles tema, navigasjon, bunntekst og kontroller.
+Forsiden bruker `home.css` og `swipe-preview.css`. Oppdag, informasjon, konto
+og chat bruker henholdsvis `discover.css`, `information.css`, `account.css` og
+`chat.css`. Mobilregler ligger sammen med stilene de tilpasser.
+
+Hver sidemal angir egne stilark i `page_styles`. `templates/_page_styles.html`
+laster det felles stilarket først.
 
 ## Kom i gang med Docker
 
