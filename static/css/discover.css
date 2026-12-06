@@ -11,6 +11,7 @@
 .steps {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
     gap: 1rem;
 }
 
@@ -19,16 +20,19 @@
 .step-card p { color: var(--muted); }
 .step-card .get-started-btn { margin-block-start: 1rem; }
 
-.profile-card { padding: 0; min-inline-size: 0; }
-.profile-card [hidden] { display: none; }
+.profile-card {
+    position: relative;
+    min-inline-size: 0;
+    padding: 0;
+}
 .profile-card figure { margin: 0; }
 .profile-card-photo > figcaption, .profile-card-gallery figcaption {
-    padding-block-start: .375rem;
+    padding-block-start: .5rem;
     color: var(--muted);
     font-size: .875rem;
     white-space: pre-wrap;
 }
-.profile-card-photo > figcaption { padding-inline: 1.25rem; }
+.profile-card:not(:has(.profile-card-details[open])) .profile-card-photo > figcaption { display: none; }
 .profile-card-image {
     display: grid;
     place-items: center;
@@ -39,9 +43,81 @@
     background: var(--surface-raised);
 }
 .profile-card-image img { inline-size: 100%; block-size: 100%; object-fit: cover; }
-.profile-card-image > span { color: var(--accent-text); font-size: 3rem; font-weight: 680; }
-.profile-card-body { display: grid; gap: .75rem; justify-items: start; padding: 1.25rem; }
-.profile-card-body h3 { margin: 0; font-size: 1.35rem; }
+.profile-card-image > span {
+    display: grid;
+    place-items: center;
+    inline-size: 2.3em;
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--accent-text);
+    font-size: clamp(1.85rem, 5vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1;
+}
+.profile-card-details { min-inline-size: 0; }
+.profile-card-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .9rem 1rem;
+    border-radius: 0 0 var(--radius) var(--radius);
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.profile-card-summary::-webkit-details-marker { display: none; }
+.profile-card-summary::marker { content: ""; }
+.profile-card-details:not([open]) .profile-card-summary::after {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    content: "";
+}
+.profile-card-summary:focus-visible { outline-offset: -3px; }
+.profile-card-details:not([open]) .profile-card-summary:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+.profile-card-identity { display: grid; gap: .125rem; min-inline-size: 0; }
+.profile-card-name { font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 750; line-height: 1.2; }
+.profile-card-meta { color: var(--muted); font-size: .875rem; }
+.profile-card-chevron {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--accent-text);
+}
+.profile-card-chevron::before,
+.profile-carousel-arrow::before {
+    inline-size: .5rem;
+    aspect-ratio: 1;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    content: "";
+    rotate: 45deg;
+}
+.profile-card-summary:hover .profile-card-chevron { background: var(--surface-raised); }
+.profile-card-details[open] .profile-card-chevron::before { rotate: 225deg; }
+.profile-card:has(.profile-card-details[open]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: .6rem 1.125rem;
+    padding: .75rem;
+}
+.steps > .profile-card:has(.profile-card-details[open]) { grid-column: 1 / -1; inline-size: min(100%, 58rem); }
+.profile-card:has(.profile-card-details[open]) .profile-card-photo { flex: 1 1 14rem; min-inline-size: 0; }
+.profile-card:has(.profile-card-details[open]) .profile-card-image { border-radius: .7rem; }
+.profile-card-details[open] { flex: 1.35 1 18rem; }
+.profile-card-details[open] .profile-card-summary { border-radius: .65rem; padding: .55rem .35rem; }
+.profile-card-body { display: grid; gap: .85rem; justify-items: start; padding: .6rem .35rem .35rem; }
 .profile-card-body p { white-space: pre-wrap; }
 .profile-card-body .profile-card-bio { color: var(--text); }
 .profile-card-intents, .profile-card-interests {
@@ -59,22 +135,51 @@
     font-size: .875rem;
 }
 .profile-card-intents li { color: var(--accent-text); }
-.profile-card-gallery { inline-size: 100%; }
-.profile-card-gallery summary { cursor: pointer; font-weight: 650; }
-.profile-card-gallery > div {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .75rem;
-    margin-block-start: .75rem;
-}
+.profile-card-gallery { inline-size: min(100%, 24rem); margin-block-start: .35rem; }
+.profile-card-gallery h3 { margin-block-end: .45rem; font-size: 1rem; }
+.profile-card-gallery h3 span { color: var(--muted); font-size: .875rem; font-weight: 500; }
+.profile-carousel-viewport { overflow-x: auto; scroll-snap-type: x mandatory; }
+.profile-carousel-track { display: flex; }
+.profile-carousel-track > figure { flex: 0 0 100%; min-inline-size: 0; scroll-snap-align: start; }
 .profile-card-gallery img {
     display: block;
     inline-size: 100%;
     block-size: auto;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
-    border-radius: .5rem;
+    border-radius: .75rem;
 }
+.profile-card-gallery[data-carousel-ready] .profile-carousel-viewport { overflow: clip; scroll-snap-type: none; }
+.profile-card-gallery[data-carousel-ready] .profile-carousel-track { transform: translateX(var(--carousel-position, 0%)); }
+.profile-card-gallery[data-carousel-multiple] .profile-carousel-viewport { cursor: grab; touch-action: pan-y pinch-zoom; }
+.profile-card-gallery[data-carousel-dragging] .profile-carousel-viewport { cursor: grabbing; user-select: none; }
+.profile-carousel-controls { display: flex; align-items: center; justify-content: space-between; gap: .125rem; margin-block-start: .35rem; }
+.profile-carousel-controls button {
+    display: grid;
+    place-items: center;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--pill);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+}
+.profile-carousel-arrow { flex: 0 0 2.75rem; }
+.profile-carousel-arrow[data-carousel-prev]::before { rotate: 135deg; }
+.profile-carousel-arrow[data-carousel-next]::before { rotate: -45deg; }
+.profile-carousel-arrow[aria-disabled="true"] { color: var(--muted); opacity: .65; cursor: default; }
+.profile-carousel-dots { display: flex; justify-content: center; min-inline-size: 0; }
+.profile-carousel-dots button { inline-size: clamp(1.25rem, 6vw, 2rem); }
+.profile-carousel-dots button::before {
+    inline-size: .45rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--muted);
+    border-radius: var(--pill);
+    content: "";
+}
+.profile-carousel-dots button[aria-current="true"]::before { inline-size: .85rem; block-size: .45rem; background: var(--accent); border-color: var(--accent-text); }
+.profile-carousel-controls button:not([aria-disabled="true"]):hover { background: var(--surface-raised); }
 .profile-card-action { margin-block-start: .25rem; }
 
 @media (max-width: 51rem) {
@@ -85,6 +190,21 @@
     .steps { grid-template-columns: 1fr; }
 }
 
+@media (min-width: 40rem) {
+    :is(.steps, .portal[data-view="preview"]) .profile-card:has(.profile-card-details[open]) .profile-card-image { aspect-ratio: 4 / 5; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     .step-card { transition: background-color .22s, border-color .22s, color .22s; }
+    .profile-card-details[open] .profile-card-body { animation: ui-enter .25s ease-out both; transform-origin: top left; }
+    .profile-card-chevron::before { transition: rotate .2s ease-out; }
+    .profile-card-gallery[data-carousel-ready] img {
+        transform: rotate(var(--carousel-tilt, 0deg)) scale(var(--carousel-scale, 1));
+        transition: transform .28s cubic-bezier(.2, .7, .25, 1);
+    }
+    .profile-card-gallery[data-carousel-dragging] img { transition: none; }
+}
+
+@media (forced-colors: active) {
+    .profile-carousel-dots button[aria-current="true"]::before { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
 }

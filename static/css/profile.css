@@ -8,24 +8,55 @@
 .portal-heading h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.035em; line-height: 1.1; }
 .portal-heading p { margin-block-start: .5rem; color: var(--muted); }
 .portal-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 .5rem;
+    --first-tab-width: .333333;
+    --second-tab-width: .333333;
+    --tab-pill-start: 0;
+    --tab-pill-width: var(--first-tab-width);
+    display: grid;
+    grid-template-columns: calc(var(--first-tab-width) * 100%) calc(var(--second-tab-width) * 100%) minmax(0, 1fr);
+    inline-size: min(100%, 34rem);
     margin-block: 1.5rem;
-    border-block-end: 1px solid var(--border);
+    padding: .25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--pill);
+    background: var(--surface);
+}
+.portal-nav:has([data-portal-tab="preview"][aria-current]) {
+    --tab-pill-start: var(--first-tab-width);
+    --tab-pill-width: var(--second-tab-width);
+}
+.portal-nav:has([data-portal-tab="account"][aria-current]) {
+    --tab-pill-start: calc(var(--first-tab-width) + var(--second-tab-width));
+    --tab-pill-width: calc(1 - var(--tab-pill-start));
+}
+.portal-nav::before {
+    grid-area: 1 / 1 / 2 / -1;
+    inline-size: calc(var(--tab-pill-width) * 100%);
+    border-radius: inherit;
+    background: var(--nav-active);
+    transform: translateX(calc(100% * var(--tab-pill-start) / var(--tab-pill-width)));
+    content: "";
 }
 .portal-nav a {
+    z-index: 0;
     display: flex;
     align-items: center;
+    justify-content: center;
     min-block-size: 2.875rem;
-    padding: .5rem .75rem;
-    border-block-end: 2px solid transparent;
+    padding: .4rem .55rem;
+    border-radius: inherit;
     color: var(--muted);
     font-weight: 650;
+    line-height: 1.24;
+    text-align: center;
     text-decoration: none;
 }
+.portal-nav [data-portal-tab="edit"] { grid-area: 1 / 1; }
+.portal-nav [data-portal-tab="preview"] { grid-area: 1 / 2; }
+.portal-nav [data-portal-tab="account"] { grid-area: 1 / 3; }
 .portal-nav a:hover { color: var(--text); }
-.portal-nav a[aria-current="page"] { border-color: var(--accent); color: var(--accent-text); }
+.portal-nav a[aria-current="page"] { color: var(--accent-text); }
+.portal-nav a:focus-visible { outline-offset: -2px; }
 .portal-layout { display: grid; gap: var(--portal-gap); align-items: start; }
 .portal[data-view="edit"] .portal-layout { grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem); }
 .portal[data-view="edit"] .portal-preview {
@@ -35,7 +66,7 @@
     overflow-y: auto;
     padding: .25rem;
 }
-.portal[data-view="preview"] .portal-preview { max-inline-size: 28rem; inline-size: 100%; }
+.portal[data-view="preview"] .portal-preview { max-inline-size: 52rem; inline-size: 100%; }
 .portal:not([data-view="edit"]) .portal-edit,
 .portal:not([data-view="account"]) .portal-account,
 .portal[data-view="account"] .portal-preview,
@@ -216,12 +247,23 @@
 }
 @media (max-width: 39rem) {
     .portal-discover { display: none; }
-    .portal-nav { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) minmax(0, 1fr); gap: .125rem; }
-    .portal-nav a { justify-content: center; padding-inline: .25rem; text-align: center; font-size: .85rem; }
+    .portal-nav { --first-tab-width: .3; --second-tab-width: .4; }
+    .portal-nav a { padding-inline: .125rem; font-size: clamp(.75rem, 3.4vw, .875rem); overflow-wrap: anywhere; }
     .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 28rem) {
     .portal-fields { grid-template-columns: minmax(0, 1fr); }
     .portal-save-bar .button { min-block-size: 2.5rem; padding-inline: .6rem; font-size: .875rem; }
     .portal-save-status { flex-basis: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .portal-nav::before {
+        transition: transform .28s cubic-bezier(.2, .75, .25, 1), inline-size .28s cubic-bezier(.2, .75, .25, 1);
+    }
+}
+
+@media (forced-colors: active) {
+    .portal-nav a[aria-current="page"] { outline: 1px solid Highlight; outline-offset: -2px; }
+    .portal-nav a[aria-current="page"]:focus-visible { outline-width: 2px; }
 }

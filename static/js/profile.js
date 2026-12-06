@@ -175,6 +175,7 @@
                 const figure = document.createElement("figure");
                 const image = document.createElement("img");
                 image.loading = "lazy";
+                image.draggable = false;
                 figure.append(image, document.createElement("figcaption"));
                 return figure;
             }));

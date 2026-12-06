@@ -1,49 +1,64 @@
 {% macro profile_card(person, preview=false) %}
-<article class="step-card discover-card profile-card">
+<article class="step-card profile-card">
     <figure class="profile-card-photo">
         <div class="profile-card-image">
             {% if person.primary %}
                 <img data-card-primary src="{{ person.primary.src }}" width="{{ person.primary.width }}"
-                     height="{{ person.primary.height }}" alt="Profilbilde av {{ person.name }}">
+                     height="{{ person.primary.height }}" alt="Profilbilde av {{ person.name }}" loading="lazy">
             {% endif %}
-            <span data-card-placeholder{% if person.primary %} hidden{% endif %}>{{ person.name[:1] | upper or '–' }}</span>
+            <span aria-hidden="true" data-card-placeholder{% if person.primary %} hidden{% endif %}>{{ person.name[:1] | upper or '–' }}</span>
         </div>
         <figcaption data-card-primary-caption{% if not person.primary or not person.primary.caption %} hidden{% endif %}>
-            {{ person.primary.caption if person.primary else '' }}
+            {{- person.primary.caption if person.primary else '' -}}
         </figcaption>
     </figure>
-    <div class="profile-card-body">
-        <h3 data-card-name>{{ person.name or 'Ditt navn' }}</h3>
-        <p class="profile-card-meta" data-card-meta{% if not (person.age or person.education or person.gender_label) %} hidden{% endif %}>
-            {{- (([person.age ~ ' år'] if person.age else []) + ([person.education] if person.education else [])
-                + ([person.gender_label] if person.gender_label else [])) | join(' · ') -}}
-        </p>
-        <p class="profile-card-bio" data-card-bio{% if not person.bio %} hidden{% endif %}>{{ person.bio }}</p>
-        <ul class="profile-card-intents" data-card-intents{% if not person.intents %} hidden{% endif %}>
-            {% for intent in person.intents %}<li>{{ intent }}</li>{% endfor %}
-        </ul>
-        <ul class="profile-card-interests" data-card-interests aria-label="Interesser"{% if not person.interests %} hidden{% endif %}>
-            {% for interest in person.interests %}<li>{{ interest }}</li>{% endfor %}
-        </ul>
-        <details class="profile-card-gallery" data-card-gallery{% if not person.gallery %} hidden{% endif %}>
-            <summary>Bildegalleri <span data-card-gallery-count>({{ person.gallery|length }})</span></summary>
-            <div data-card-gallery-photos>
-                {% for photo in person.gallery %}
-                    <figure>
-                        <img src="{{ photo.src }}" width="{{ photo.width }}" height="{{ photo.height }}"
-                             alt="Bilde {{ loop.index }} av {{ person.name }}" loading="lazy">
-                        {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
-                    </figure>
-                {% endfor %}
-            </div>
-        </details>
-        {% if preview %}
-            <button class="button button-primary profile-card-action" type="button" disabled>Send melding</button>
-        {% elif person.user_id %}
-            <a class="button button-primary profile-card-action" href="{{ url_for('chat_by_id', user_id=person.user_id) }}">Send melding</a>
-        {% else %}
-            <a class="button button-primary profile-card-action" href="{{ url_for('chat', username=person.username) }}">Send melding</a>
-        {% endif %}
-    </div>
+    <details class="profile-card-details"{% if preview %} open{% else %} name="discover-profile"{% endif %}>
+        <summary class="profile-card-summary">
+            <span class="profile-card-identity">
+                <span class="profile-card-name" data-card-name>{{ person.name or 'Ditt navn' }}</span>
+                <span class="profile-card-meta" data-card-meta{% if not (person.age or person.education or person.gender_label) %} hidden{% endif %}>
+                    {{- (([person.age ~ ' år'] if person.age else []) + ([person.education] if person.education else [])
+                        + ([person.gender_label] if person.gender_label else [])) | join(' · ') -}}
+                </span>
+            </span>
+            <span class="profile-card-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="profile-card-body">
+            <p class="profile-card-bio" data-card-bio{% if not person.bio %} hidden{% endif %}>{{ person.bio }}</p>
+            <ul class="profile-card-intents" data-card-intents{% if not person.intents %} hidden{% endif %}>
+                {% for intent in person.intents %}<li>{{ intent }}</li>{% endfor %}
+            </ul>
+            <ul class="profile-card-interests" data-card-interests aria-label="Interesser"{% if not person.interests %} hidden{% endif %}>
+                {% for interest in person.interests %}<li>{{ interest }}</li>{% endfor %}
+            </ul>
+            {% if preview %}
+                <button class="button button-primary profile-card-action" type="button" disabled>Send melding</button>
+            {% elif person.user_id %}
+                <a class="button button-primary profile-card-action" href="{{ url_for('chat_by_id', user_id=person.user_id) }}">Send melding</a>
+            {% else %}
+                <a class="button button-primary profile-card-action" href="{{ url_for('chat', username=person.username) }}">Send melding</a>
+            {% endif %}
+            <section class="profile-card-gallery" data-card-gallery{% if not person.gallery %} hidden{% endif %}>
+                <h3>Bildegalleri <span data-card-gallery-count>({{ person.gallery|length }})</span></h3>
+                <div class="profile-carousel-viewport" data-carousel-viewport role="group" aria-label="Bildegalleri"{% if person.gallery|length > 1 %} tabindex="0"{% endif %}>
+                    <div class="profile-carousel-track" data-card-gallery-photos>
+                        {% for photo in person.gallery %}
+                            <figure>
+                                <img src="{{ photo.src }}" width="{{ photo.width }}" height="{{ photo.height }}"
+                                     alt="Bilde {{ loop.index }} av {{ person.name }}" loading="lazy" draggable="false">
+                                {% if photo.caption %}<figcaption>{{ photo.caption }}</figcaption>{% endif %}
+                            </figure>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="profile-carousel-controls" data-carousel-controls hidden>
+                    <button class="profile-carousel-arrow" type="button" data-carousel-prev aria-label="Forrige bilde"></button>
+                    <div class="profile-carousel-dots" data-carousel-dots role="group" aria-label="Velg bilde"></div>
+                    <button class="profile-carousel-arrow" type="button" data-carousel-next aria-label="Neste bilde"></button>
+                </div>
+                <span class="sr-only" data-carousel-status role="status"></span>
+            </section>
+        </div>
+    </details>
 </article>
 {% endmacro %}
