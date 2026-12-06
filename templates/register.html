@@ -20,6 +20,7 @@
         {% endwith %}
 
         <form action="{{ url_for('register') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="name">Brukernavn</label>
             <input
                 type="text"
@@ -27,9 +28,12 @@
                 name="name"
                 placeholder="Velg et brukernavn"
                 maxlength="30"
+                minlength="3"
                 autocomplete="username"
+                aria-describedby="register-username-rule"
                 required
             >
+            <p class="login-description" id="register-username-rule">Bruk a–z, 0–9 eller understrek.</p>
 
             <label for="password">Passord</label>
             <input
@@ -37,10 +41,12 @@
                 id="password"
                 name="password"
                 placeholder="Lag et passord"
-                minlength="4"
+                minlength="15"
                 autocomplete="new-password"
+                aria-describedby="register-password-rule"
                 required
             >
+            <p class="login-description" id="register-password-rule">Bruk 15–128 tegn. Prøv en unik passfrase.</p>
 
             <button type="submit" class="login-submit">
                 Opprett konto

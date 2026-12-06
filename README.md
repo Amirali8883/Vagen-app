@@ -10,18 +10,20 @@ kan kjøres med PostgreSQL i Docker.
 
 ## Funksjonalitet
 
-En innlogget bruker kan:
+Brukere kan:
 
 - registrere seg med et unikt brukernavn og passord
 - logge inn og ut
-- opprette eller oppdatere en profil
-- velge linje og trinn fra en forhåndsdefinert liste
-- se andre ferdige profiler på siden «Discover»
+- redigere profilbilde, bildegalleri, linje og trinn eller avgangsår
+- velge om kjønn skal vises og legge til en kort bio, interesser og hva de ser etter
+- forhåndsvise profilkortet mens de redigerer
+- endre brukernavn og passord, eller sette profilen på pause i Oppdag
+- se andre profiler i Oppdag ut fra egne private preferanser
 - åpne en privat chat med en annen bruker
 - hente tidligere meldinger og motta nye meldinger i sanntid
 
-Brukeren blir ikke vist sin egen profil i «Discover». Profil- og
-chat-funksjonene krever innlogging.
+Profilen vises til andre innloggede brukere i Oppdag, avhengig av synlighet
+og preferanser. Brukeren kan se sin egen profil under «Forhåndsvisning».
 
 ## Teknologier
 
@@ -29,8 +31,9 @@ chat-funksjonene krever innlogging.
 - **Flask** for HTTP-ruter og HTML-rendering
 - **Flask-SocketIO** for sanntidsmeldinger
 - **Jinja** for dynamisk innhold i malene
-- **PostgreSQL** for brukere, profiler og meldinger
+- **PostgreSQL** for brukere, profiler, profilbilder og meldinger
 - **psycopg** for tilkobling til PostgreSQL
+- **Pillow** for behandling av profilbilder
 - **HTML, CSS og JavaScript** for brukergrensesnittet
 - **Docker Compose** for lokal kjøring med webserver og database
 
@@ -42,12 +45,14 @@ kontrollere passord-hasher.
 ```text
 .
 ├── app.py                 # Flask-applikasjon, ruter, validering og databasekall
+├── profile_data.py        # Profilvalg, validering og bildebehandling
+├── migrations/            # Versjonerte PostgreSQL-migreringer
 ├── templates/             # Jinja-maler for sidene
 │   ├── base.html          # Felles HTML-ramme for forsiden
 │   └── _navbar.html       # Felles navigasjonsmeny
 ├── static/
 │   ├── css/               # Felles og sidespesifikke stilark
-│   └── js/chat.js         # Klientkode for privat chat
+│   └── js/                # Klientkode for blant annet profiler og chat
 ├── Dockerfile             # Image for webapplikasjonen
 ├── docker-compose.yml     # Web- og PostgreSQL-tjeneste
 └── pyproject.toml         # Python-avhengigheter og prosjektmetadata
@@ -58,7 +63,8 @@ kontrollere passord-hasher.
 `static/css/style.css` inneholder felles tema, navigasjon, bunntekst og kontroller.
 Forsiden bruker `home.css` og `swipe-preview.css`. Oppdag, informasjon, konto
 og chat bruker henholdsvis `discover.css`, `information.css`, `account.css` og
-`chat.css`. Mobilregler ligger sammen med stilene de tilpasser.
+`chat.css`. Min profil bruker i tillegg `profile.css`. Mobilregler ligger
+sammen med stilene de tilpasser.
 
 Hver sidemal angir egne stilark i `page_styles`. `templates/_page_styles.html`
 laster det felles stilarket først.
@@ -76,8 +82,7 @@ Noen sentrale deler er:
 - `login()` kontrollerer brukernavn og passord.
 - `profile()` viser og lagrer profilinformasjon.
 - `discover()` finner og viser andre profiler.
-- `load_users()` og `save_users()` leser og lagrer brukere.
-- `load_profiles()` og `save_profiles()` leser og lagrer profiler.
+- `get_db()` åpner en PostgreSQL-tilkobling, og `init_db()` kjører migreringer.
 
 Flask-ruter bestemmer hvilken funksjon som skal kjøre når brukeren besøker en bestemt adresse, for eksempel `/login`, `/profile` eller `/discover`.
 
@@ -120,10 +125,11 @@ En viktig del av appen er at brukeren får beskjed når noe er feil. Eksempler p
 - navn kan ikke være tomt eller lengre enn 60 tegn
 - alder må være mellom 16 og 67 år
 - linjen må være valgt fra listen over gyldige linjer
-- kjønn må være et gyldig alternativ
+- et egendefinert kjønn krever en beskrivelse på opptil 60 tegn
 - brukernavn må være unikt
 
-Feilmeldinger vises med Flask `flash()` slik at brukeren forstår hva som må rettes.
+Innlogging bruker Flask `flash()` for feilmeldinger. Min profil viser
+meldinger ved feltene som må rettes.
 
 ## 8. Design og brukeropplevelse
 
@@ -171,38 +177,30 @@ Det som fungerer bra i løsningen er:
 
 Siden dette er en prototype, har løsningen noen begrensninger:
 
-- data lagres i JSON-filer i stedet for en database
-- det finnes ikke ekte meldinger mellom brukere
-- brukere kan ikke filtrere eller søke etter profiler
+- Oppdag har kjønnsbaserte preferanser, med søk og flere filtre som mulige utvidelser
 - det finnes ikke e-postbekreftelse eller glemt passord
 - løsningen har ikke et ferdig system for rapportering eller blokkering
 - sikkerhet og personvern må styrkes før appen kan brukes i produksjon
-
-JSON-filer passer godt for å demonstrere funksjonalitet, men en større applikasjon bør bruke en ordentlig database.
 
 ## 11. Mulig videreutvikling
 
 Hvis jeg skulle jobbet videre med prosjektet, ville jeg prioritert:
 
-1. Bytte ut JSON-lagringen med en database, for eksempel SQLite eller PostgreSQL.
-2. Lage et meldingssystem mellom brukere.
-3. Legge til søk og filtrering på linje, trinn og interesser.
-4. La brukeren legge til interesser og et profilbilde.
-5. Lage funksjoner for å blokkere og rapportere brukere.
-6. Forbedre tilgjengelighet, blant annet tastaturnavigasjon og tydeligere kontraster.
+1. Legge til søk og filtrering på linje, trinn og interesser.
+2. Lage funksjoner for å blokkere og rapportere brukere.
+3. Forbedre tilgjengelighet, blant annet tastaturnavigasjon og tydeligere kontraster.
 
 ## 12. Avslutning
 
 Vågen-match er en enkel prototype som viser hvordan en webapplikasjon kan hjelpe elever med å bli kjent med andre på skolen.
 
-Løsningen har en tydelig brukerflyt, grunnleggende validering og lokal lagring av kontoer og profiler. Selv om appen kan forbedres med database, meldinger og bedre sikkerhet, viser prototypen de viktigste delene av en fungerende sosial webapplikasjon.
+Løsningen har validering på serveren og bruker PostgreSQL til kontoer, profiler, bilder og meldinger.
 
 ## 13. Kjør med Docker Compose og PostgreSQL
 
 Appen bruker PostgreSQL når den kjører med Docker Compose. `web`-containeren
-kobler til `db`-containeren gjennom `DATABASE_URL`, og `users` og `profiles`
-opprettes automatisk i PostgreSQL. Data ligger i Docker-volumet
-`postgres_data`.
+kobler til `db`-containeren gjennom `DATABASE_URL` og kjører databasemigreringer
+ved oppstart. Data ligger i Docker-volumet `postgres_data`.
 
 Lag en lokal fil som heter `secret.env`. Filen skal ikke committes eller deles:
 
@@ -226,8 +224,13 @@ docker compose --env-file secret.env up -d --build
 ```
 
 Åpne [http://localhost:5000](http://localhost:5000). Webtjenesten kjører med
-Gunicorn og oppretter tabellene `users`, `profiles` og `messages` ved oppstart.
-Bruk samme `SECRET_KEY` ved omstart for å beholde eksisterende innloggingsøkter.
+Gunicorn. Bruk samme `SECRET_KEY` ved omstart. Ved drift over HTTPS setter du
+`SESSION_COOKIE_SECURE=1` i `secret.env` for å sende øktkaken bare over HTTPS.
+
+Ved oppgradering fra versjonen med brukernavn som databasenøkkel, stopp den
+gamle webtjenesten og ta en databasebackup før du bygger og starter den nye.
+Migrering `001` bevarer kontoer, profiler og meldinger. Alle brukere må logge
+inn på nytt én gang etter oppgraderingen.
 
 Nyttige kommandoer:
 
@@ -254,23 +257,25 @@ uv run --locked app.py
 
 Åpne [http://127.0.0.1:5000](http://127.0.0.1:5000). Serveren lytter bare lokalt.
 `DEBUG=1` slår på automatisk omlasting ved kodeendringer. Bruk Oppdag og «Send
-melding» for å se eksempelprofiler og en chat-forhåndsvisning. Bruk Docker
+melding» for å se eksempelprofiler og en chat-forhåndsvisning. «Min profil»
+lar deg prøve redigering og forhåndsvisning med eksempeldata. Bruk Docker
 Compose for å teste registrering, innlogging, lagring av profiler og ekte chat.
 
 ## Brukerflyt
 
 1. På forsiden velger brukeren registrering eller innlogging.
-2. Ved registrering kontrolleres at brukernavn og passord er fylt ut,
-   brukernavnet er høyst 30 tegn, passordet har minst fire tegn og
-   brukernavnet ikke allerede finnes.
-3. Etter innlogging kan brukeren åpne «My Profile» og lagre navn, alder, linje,
-   trinn og kjønn.
-4. Profilen må ha navn på maksimalt 60 tegn, alder mellom 16 og 67 år, en
-   gyldig linje og et gyldig kjønn.
-5. På «Discover» vises andre brukere som har lagret en profil.
+2. Ved registrering må brukernavnet være ledig og ha 3–30 tegn. Nye passord må
+   ha 15–128 tegn.
+3. Under «Min profil» kan brukeren redigere bilder, profilopplysninger,
+   interesser og preferanser. «Forhåndsvisning» viser hvordan endringene vil
+   se ut etter lagring.
+4. Under «Konto og sikkerhet» kan brukeren sjekke om et brukernavn er ledig,
+   endre brukernavn eller passord og sette profilen på pause i Oppdag.
+5. Oppdag viser synlige profiler etter brukerens private preferanser. Et
+   kjønnsfilter viser bare profiler som har valgt å vise det valgte kjønnet.
 6. Fra en profil kan brukeren åpne «Send melding». Meldinger på mellom 1 og
    2000 tegn lagres i PostgreSQL og sendes til chatten i sanntid.
-7. «Log out» fjerner innloggingsøkten og sender brukeren tilbake til forsiden.
+7. «Logg ut» fjerner innloggingsøkten og sender brukeren tilbake til forsiden.
 
 ## Hvordan koden er bygget opp
 
@@ -280,28 +285,37 @@ Hovedlogikken ligger i [`app.py`](./app.py):
 - `/register` håndterer registrering.
 - `/login` håndterer innlogging og oppretter en Flask-session.
 - `/user` viser siden for innloggede brukere.
-- `/profile` viser og lagrer profilinformasjon.
+- `/profile` viser og lagrer profilinformasjon, og har faner for forhåndsvisning og konto.
+- `/account/username`, `/account/password` og `/account/discovery` lagrer kontoendringer.
+- `/api/account/username-availability` sjekker om et brukernavn er ledig.
+- `/profile-photos/<photo_id>` leverer bilder etter en tilgangssjekk.
 - `/discover` henter andre profiler.
-- `/chat/<username>` viser privat chat.
-- `/api/conversations/<username>` returnerer tidligere meldinger som JSON.
-- `/logout` avslutter økten.
+- `/chat/by-id/<user_id>` viser privat chat. Eldre brukernavnlenker slår opp gjeldende brukernavn.
+- `/api/conversations/by-id/<user_id>` returnerer tidligere meldinger som JSON.
+- `POST /logout` avslutter økten.
 - Socket.IO-hendelsene `join_room` og `send_private_message` håndterer
   private rom og nye meldinger.
 
-Ved oppstart bruker `init_db()` `CREATE TABLE IF NOT EXISTS` for å opprette
-tabellene. Relasjonene mellom brukere, profiler og meldinger håndheves av
-PostgreSQL, og sletting av en bruker sletter tilhørende profil og meldinger
-med `ON DELETE CASCADE`.
+Ved oppstart oppretter `init_db()` basistabellene ved behov og kjører
+versjonerte SQL-migreringer i en transaksjon. Konto-ID-er knytter brukere,
+profiler og meldinger sammen når et brukernavn endres. En konto som slettes
+tar med seg tilhørende profil, bilder og meldinger gjennom `ON DELETE CASCADE`.
+
+Profilbilder behandles til JPEG uten originalens metadata og lagres i
+PostgreSQL. Portalen støtter ett profilbilde og opptil fem galleribilder.
+
+### Tester
+
+Kjør `uv run --locked python -m unittest discover -s tests -v`. Sett
+`PORTAL_TEST_DATABASE_URL` til en separat PostgreSQL-testdatabase for å
+inkludere integrasjonstestene. De oppretter og rydder opp i et eget skjema.
 
 ## Begrensninger og videreutvikling
 
 Dette er fortsatt en prototype. Før produksjonsbruk bør prosjektet blant annet:
 
-- bruke en separat migreringsløsning i stedet for å opprette tabeller direkte
-  ved oppstart
-- få CSRF-beskyttelse, rate limiting og strengere sesjonskonfigurasjon
 - få funksjoner for rapportering og blokkering
-- få søk og filtrering på profiler
+- få profilsøk og flere filtre
 - få e-postbekreftelse og funksjon for glemt passord
 - få bedre tilgjengelighet og flere automatiserte tester
 - få en plan for sikkerhetskopiering, overvåking og databasevedlikehold
@@ -319,6 +333,6 @@ docker compose --env-file secret.env exec -T db \
   pg_dump -U vagen_user -d vagen_match > vagen_match.sql
 ```
 
-Sikkerhetskopifilen kan inneholde personopplysninger og må behandles
-konfidensielt.
+Sikkerhetskopien inkluderer profilbilder og andre personopplysninger og må
+behandles konfidensielt.
 hilsen Amir og Andreas!

@@ -1,0 +1,24 @@
+<p class="portal-help" id="interests-help">Velg opptil {{ max_interests }} interesser å vise på profilen.</p>
+<div class="interests-search" data-interest-search-box hidden>
+    <label for="interest-search">Søk i interesser</label>
+    <input type="search" id="interest-search" data-interest-search>
+    <p class="portal-help" data-interest-count role="status"></p>
+</div>
+<p class="portal-help" data-no-interests hidden>Ingen interesser passer med søket.</p>
+<div aria-describedby="interests-help error-interest_slugs">
+    {% for category, options in interest_groups.items() %}
+        <fieldset class="portal-options interest-group" data-interest-group>
+            <legend>{{ category }}</legend>
+            <div class="portal-chips">
+                {% for value, label in options.items() %}
+                    <label class="portal-chip" data-interest-option>
+                        <input type="checkbox" name="interest_slugs" value="{{ value }}"
+                               {% if value in profile.get('interest_slugs', []) %}checked{% endif %}>
+                        <span>{{ label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </fieldset>
+    {% endfor %}
+</div>
+{{ field_error('interest_slugs') }}

@@ -1,4 +1,4 @@
-{% set signed_in = session.get('user') %}
+{% set signed_in = g.account %}
 <header class="site-header">
     <a class="brand" href="{{ url_for('home') }}">
         <span class="brand-mark" aria-hidden="true"></span>
@@ -12,7 +12,10 @@
         <a class="nav-link" href="{{ url_for('profile') }}"
            {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>Min profil</a>
         {% if signed_in %}
-        <a class="nav-link" href="{{ url_for('logout') }}">Logg ut</a>
+        <form class="nav-signout" method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="nav-link" type="submit">Logg ut</button>
+        </form>
         {% endif %}
     </nav>
     <div class="nav-actions">

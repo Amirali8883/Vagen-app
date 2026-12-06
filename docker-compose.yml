@@ -10,6 +10,7 @@ services:
       SECRET_KEY: "${SECRET_KEY:?Set SECRET_KEY in secret.env}"
       DEV_MODE: "0"
       DEBUG: "0"
+      SESSION_COOKIE_SECURE: "${SESSION_COOKIE_SECURE:-0}"
     depends_on:
       db:
         condition: service_healthy

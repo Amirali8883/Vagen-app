@@ -1,0 +1,10 @@
+{% from '_profile_card.html' import profile_card %}
+<div class="portal-preview-heading">
+    <h2 id="profile-preview-heading">Forhåndsvisning</h2>
+    <p class="portal-help">Slik ser profilkortet ditt ut for andre i Oppdag.</p>
+    <p class="portal-notice" data-preview-paused{% if not account.discovery_paused %} hidden{% endif %}>Profilen er skjult i Oppdag.</p>
+    <p class="portal-preview-draft" data-preview-draft hidden>Ulagrede endringer</p>
+</div>
+<div data-profile-card>
+    {{ profile_card(card, preview=true) }}
+</div>

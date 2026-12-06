@@ -1,82 +1,55 @@
 {% extends "base.html" %}
-{% set page_styles = ['account'] %}
+{% set page_styles = ['account', 'discover', 'profile'] %}
 {% block title %}Min profil | Vågenmatch{% endblock %}
 
+{% macro field_error(key) %}
+    <p class="portal-field-error" id="error-{{ key }}" data-field-error="{{ key }}"{% if not errors.get(key) %} hidden{% endif %}>
+        {{- errors.get(key, '') -}}
+    </p>
+{% endmacro %}
+
 {% block content %}
-<main id="main-content" class="login-container">
-    <section class="login-card">
-        <div class="match-icon" aria-hidden="true">♡</div>
-        <h1>Min profil</h1>
-        <p class="login-description">
-            Navn, alder, linje og kjønn vises i Oppdag, der andre elever kan finne profilen din.
-        </p>
+<main id="main-content" class="site-frame portal" data-profile-portal data-view="{{ tab }}">
+    <header class="portal-heading">
+        <div>
+            <h1>Min profil</h1>
+            <p>Velg hva andre elever ser i Oppdag, og administrer kontoen din.</p>
+        </div>
+        <a class="button button-secondary portal-discover" href="{{ url_for('discover') }}">Gå til Oppdag</a>
+    </header>
 
-        {% with messages = get_flashed_messages() %}
-            {% for message in messages %}
-                <p class="login-error">{{ message }}</p>
-            {% endfor %}
-        {% endwith %}
+    <nav class="portal-nav" aria-label="Profil og konto">
+        {% for key, label in [('edit', 'Rediger profil'), ('preview', 'Forhåndsvisning'), ('account', 'Konto og sikkerhet')] %}
+            <a href="{{ url_for('profile', tab=key) }}" data-portal-tab="{{ key }}"{% if tab == key %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
 
-        <form action="{{ url_for('profile') }}" method="POST">
-            <label for="name">Navn</label>
-            <input
-                type="text"
-                id="name"
-                name="name"
-                maxlength="60"
-                placeholder="Hva heter du?"
-                value="{{ profile.get('name', '') }}"
-                required
-            >
+    {% if DEV_MODE %}
+        <p class="portal-notice">Du ser en eksempelprofil. Endringer lagres når appen er koblet til PostgreSQL.</p>
+    {% endif %}
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="{{ 'portal-notice' if category == 'success' else 'portal-field-error' }}"
+           role="{{ 'status' if category == 'success' else 'alert' }}">{{ message }}</p>
+    {% endfor %}
 
-            <label for="age">Alder</label>
-            <input
-                type="number"
-                id="age"
-                name="age"
-                min="16"
-                max="67"
-                placeholder="16–67"
-                value="{{ profile.get('age', '') }}"
-                required
-            >
-
-            <label for="linje">Linje og trinn</label>
-            <select id="linje" name="linje" required>
-                <option value="">Velg linje</option>
-                {% for option in linje_options %}
-                    <option value="{{ option }}"
-                        {% if profile.get('linje') == option %}selected{% endif %}>
-                        {{ option }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <label for="gender">Kjønn</label>
-            <select id="gender" name="gender" required>
-                <option value="">Velg kjønn</option>
-                {% for option in gender_options %}
-                    <option value="{{ option }}"
-                        {% if profile.get('gender') == option %}selected{% endif %}>
-                        {% if option == 'man' %}
-                            Mann
-                        {% elif option == 'women' %}
-                            Kvinne
-                        {% else %}
-                            Annet
-                        {% endif %}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <button type="submit" class="login-submit">
-                Lagre profil
-            </button>
-        </form>
-
-        <p class="login-back">
-            <a href="{{ url_for('discover') }}">Se andre profiler</a>
-        </p>
-    </section>
+    <div class="portal-layout">
+        <div class="portal-edit" data-portal-panel="edit">
+            {% include '_profile_edit.html' %}
+        </div>
+        <aside class="portal-preview" data-portal-panel="preview" aria-labelledby="profile-preview-heading">
+            {% include '_profile_preview.html' %}
+        </aside>
+        <div class="portal-account" data-portal-panel="account">
+            {% include '_account_security.html' %}
+        </div>
+    </div>
+    {% include '_profile_save_bar.html' %}
+    <script type="application/json" id="profile-options">{{ {
+        'gender': gender_options, 'intent': intent_options, 'maxInterests': max_interests
+    } | tojson }}</script>
 </main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
 {% endblock %}

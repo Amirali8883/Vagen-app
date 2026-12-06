@@ -22,8 +22,8 @@
             <nav class="dm-chat-list" aria-label="Tidligere samtaler">
                 {% for chat in previous_chats %}
                     <a class="dm-chat-item"
-                       {% if chat.username == recipient_username %}aria-current="page"{% endif %}
-                       href="{{ url_for('chat', username=chat.username) }}">
+                       {% if (preview_mode and chat.username == recipient_username) or (not preview_mode and chat.id == recipient_id) %}aria-current="page"{% endif %}
+                       href="{{ url_for('chat', username=chat.username) if preview_mode else url_for('chat_by_id', user_id=chat.id) }}">
                         <span class="dm-chat-copy">
                             <strong>{{ chat.username }}</strong>
                             <span>{{ chat.last_message }}</span>
@@ -45,7 +45,7 @@
             <div class="dm-messages" id="messages" aria-live="polite">
                 {% if preview_mode %}
                     {% for message in preview_messages %}
-                        <p class="dm-message{% if message.sender_id == current_username %} sent{% else %} received{% endif %}">
+                        <p class="dm-message{% if message.sender_id == current_id %} sent{% else %} received{% endif %}">
                             {{ message.content }}
                         </p>
                     {% endfor %}
@@ -57,8 +57,8 @@
             <form class="dm-form" id="message-form">
                 <label class="sr-only" for="message">Melding</label>
                 <textarea id="message" maxlength="2000"
-                          placeholder="Skriv en melding..." required></textarea>
-                <button class="dm-send-button" type="submit">Send</button>
+                          placeholder="Skriv en melding..." required{% if preview_mode %} disabled{% endif %}></textarea>
+                <button class="dm-send-button" type="submit"{% if preview_mode %} disabled{% endif %}>Send</button>
             </form>
         </section>
     </section>
@@ -70,9 +70,10 @@
     <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
     <script>
         window.chatConfig = {
-            currentUsername: {{ current_username|tojson }},
-            recipientUsername: {{ recipient_username|tojson }},
-            historyUrl: {{ url_for("conversation_history", username=recipient_username)|tojson }}
+            currentId: {{ current_id|tojson }},
+            recipientId: {{ (recipient_id|string)|tojson }},
+            csrfToken: {{ csrf_token()|tojson }},
+            historyUrl: {{ url_for("conversation_history_by_id", user_id=recipient_id)|tojson }}
         };
     </script>
     <script src="{{ url_for('static', filename='js/chat.js') }}"></script>

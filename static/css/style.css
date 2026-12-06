@@ -298,6 +298,8 @@ button { cursor: pointer; }
 }
 
 .nav-link:hover { background-color: var(--surface-raised); }
+.nav-signout button { border: 0; background: transparent; }
+.nav-signout button:hover { background-color: var(--surface-raised); }
 .nav-link[aria-current="page"] {
     background-color: var(--nav-active);
     color: var(--accent-text);

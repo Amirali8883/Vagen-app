@@ -1,0 +1,52 @@
+{{ field_error('photos') }}
+{% if reselect_photos %}<p class="portal-help">Velg bildefilene på nytt før du lagrer.</p>{% endif %}
+<div class="photo-grid" data-photo-grid>
+    {% for position in range(photo_slots) %}
+        {% set photo = photos_by_position.get(position) %}
+        {% set file_key = 'photo_file_' ~ position %}
+        {% set caption = photo_form.get('photo_caption_' ~ position, '') if photo_form is not none else (photo.caption if photo else '') %}
+        {% set selected_order = photo_form.get('photo_position_' ~ position, position|string) if photo_form is not none else position|string %}
+        {% set remove = photo_form is not none and photo_form.get('photo_remove_' ~ position) == '1' %}
+        <div class="photo-slot{% if position == 0 %} photo-slot-primary{% endif %}" data-photo-slot>
+            <h3 data-photo-title>{{ 'Profilbilde' if position == 0 else 'Galleri ' ~ position }}</h3>
+            <div class="photo-thumbnail" data-photo-image-area>
+                {% if photo %}<img src="{{ photo.src }}" alt="" data-photo-thumbnail>{% endif %}
+                <span data-photo-empty{% if photo %} hidden{% endif %}>Ingen bilder</span>
+            </div>
+            <input type="hidden" name="photo_id_{{ position }}" value="{{ photo.id if photo else '' }}">
+            <div class="photo-controls">
+                <label class="photo-upload-label">
+                    <input type="file" name="{{ file_key }}" accept="image/jpeg,image/png,image/webp"
+                           aria-label="{{ 'Velg profilbilde' if position == 0 else 'Velg galleribilde ' ~ position }}"
+                           aria-describedby="photo-file-help error-{{ file_key }}" data-photo-file
+                           {% if errors.get(file_key) %}aria-invalid="true"{% endif %}>
+                    <span data-photo-upload-label>{{ 'Bytt bilde' if photo else 'Velg bilde' }}</span>
+                </label>
+                {% if position != 0 %}
+                    <div class="photo-position">
+                        <label for="photo-order-{{ position }}">Plass i galleriet</label>
+                        <select id="photo-order-{{ position }}" name="photo_position_{{ position }}" data-photo-order>
+                            {% for option in range(1, photo_slots) %}
+                                <option value="{{ option }}"{% if option|string == selected_order %} selected{% endif %}>{{ option }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="photo-move" data-photo-moves hidden>
+                        <button type="button" data-photo-move="-1">Flytt frem</button>
+                        <button type="button" data-photo-move="1">Flytt bak</button>
+                    </div>
+                {% endif %}
+                <label class="photo-caption">
+                    Bildetekst <span>(valgfritt)</span>
+                    <input type="text" name="photo_caption_{{ position }}" maxlength="140" data-photo-caption
+                           value="{{ caption }}">
+                </label>
+                <label class="photo-remove" data-photo-removal>
+                    <input type="checkbox" name="photo_remove_{{ position }}" value="1" data-photo-remove{% if remove %} checked{% endif %}>
+                    Fjern bilde
+                </label>
+                {{ field_error(file_key) }}
+            </div>
+        </div>
+    {% endfor %}
+</div>

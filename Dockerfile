@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir \
     "flask-socketio>=5.3" \
     "gunicorn>=23" \
     "numpy>=2.3" \
+    "pillow>=12" \
     "psycopg[binary]>=3.2"
 
 COPY . .

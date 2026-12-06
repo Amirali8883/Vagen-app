@@ -1,0 +1,85 @@
+{% macro account_error(section, field) %}
+    {% set message = account_errors.get(section, {}).get(field, '') %}
+    <p class="portal-field-error" id="{{ section }}-error-{{ field }}" data-account-field-error="{{ field }}"
+       {% if not message %}hidden{% endif %}>{{ message }}</p>
+{% endmacro %}
+
+<section class="portal-section" aria-labelledby="account-discovery-heading">
+    <h2 id="account-discovery-heading">Synlighet i Oppdag</h2>
+    <p class="portal-help">Ta en pause fra Oppdag. Du kan fortsatt lese og sende meldinger.</p>
+    <form method="post" action="{{ url_for('change_discovery') }}" data-account-form="discovery">
+        <fieldset{% if DEV_MODE %} disabled{% endif %}>
+            <legend class="sr-only">Synlighet</legend>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="paused" value="{{ '0' if account.discovery_paused else '1' }}">
+            <p class="account-discovery-state" role="status" data-discovery-state>
+                {{ 'Profilen er skjult i Oppdag.' if account.discovery_paused else 'Profilen kan vises i Oppdag.' }}
+            </p>
+            {{ account_error('discovery', 'paused') }}
+            <button type="submit" class="button button-secondary account-pause-switch" role="switch"
+                    aria-checked="{{ 'true' if account.discovery_paused else 'false' }}"
+                    aria-describedby="account-discovery-heading" data-discovery-action>
+                <span aria-hidden="true"></span> Pause i Oppdag
+            </button>
+            <p class="portal-feedback" data-account-feedback role="status" hidden></p>
+        </fieldset>
+    </form>
+</section>
+
+<section class="portal-section" aria-labelledby="account-username-heading">
+    <h2 id="account-username-heading">Brukernavn</h2>
+    <p class="portal-help">Du bruker <strong data-current-username>{{ account.username }}</strong> til å logge inn.</p>
+    <form method="post" action="{{ url_for('change_username') }}" data-account-form="username"
+          data-availability-url="{{ url_for('username_availability') }}">
+        <fieldset{% if DEV_MODE %} disabled{% endif %}>
+            <legend class="sr-only">Endre brukernavn</legend>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="account-username">Nytt brukernavn</label>
+            <input id="account-username" type="text" name="username" value="{{ attempted_username or account.username }}"
+                   autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" required
+                   aria-describedby="username-rule username-availability username-error-username"
+                   {% if account_errors.get('username', {}).get('username') %}aria-invalid="true"{% endif %}>
+            <p id="username-rule" class="portal-help">3–30 tegn. Bruk a–z, 0–9 eller understrek.</p>
+            <p id="username-availability" class="portal-feedback" role="status"></p>
+            {{ account_error('username', 'username') }}
+            <label for="username-current-password">Nåværende passord</label>
+            <input id="username-current-password" type="password" name="current_password"
+                   autocomplete="current-password" required aria-describedby="username-error-current_password"
+                   {% if account_errors.get('username', {}).get('current_password') %}aria-invalid="true"{% endif %}>
+            {{ account_error('username', 'current_password') }}
+            <button type="submit" class="button button-primary">Lagre brukernavn</button>
+            <p class="portal-feedback" data-account-feedback role="status" hidden></p>
+        </fieldset>
+    </form>
+</section>
+
+<section class="portal-section" aria-labelledby="account-password-heading">
+    <h2 id="account-password-heading">Passord</h2>
+    <p class="portal-help">Når du bytter passord, må du logge inn på nytt på andre enheter.</p>
+    <form method="post" action="{{ url_for('change_password') }}" data-account-form="password">
+        <fieldset{% if DEV_MODE %} disabled{% endif %}>
+            <legend class="sr-only">Endre passord</legend>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="username" value="{{ account.username }}" autocomplete="username"
+                   tabindex="-1" class="sr-only" aria-hidden="true" data-password-username>
+            <label for="password-current">Nåværende passord</label>
+            <input id="password-current" type="password" name="current_password" autocomplete="current-password"
+                   required aria-describedby="password-error-current_password"
+                   {% if account_errors.get('password', {}).get('current_password') %}aria-invalid="true"{% endif %}>
+            {{ account_error('password', 'current_password') }}
+            <label for="password-new">Nytt passord</label>
+            <input id="password-new" type="password" name="new_password" autocomplete="new-password" minlength="15"
+                   required aria-describedby="password-help password-error-new_password"
+                   {% if account_errors.get('password', {}).get('new_password') %}aria-invalid="true"{% endif %}>
+            <p class="portal-help" id="password-help">Bruk 15–128 tegn. En unik passfrase er lettere å huske.</p>
+            {{ account_error('password', 'new_password') }}
+            <label for="password-confirm">Gjenta nytt passord</label>
+            <input id="password-confirm" type="password" name="confirm_password" autocomplete="new-password"
+                   required aria-describedby="password-error-confirm_password"
+                   {% if account_errors.get('password', {}).get('confirm_password') %}aria-invalid="true"{% endif %}>
+            {{ account_error('password', 'confirm_password') }}
+            <button type="submit" class="button button-primary">Endre passord</button>
+            <p class="portal-feedback" data-account-feedback role="status" hidden></p>
+        </fieldset>
+    </form>
+</section>

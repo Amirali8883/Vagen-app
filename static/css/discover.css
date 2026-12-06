@@ -15,9 +15,67 @@
 }
 
 .step-card { padding: 1.5rem; }
-.step-card h3 { margin-block-end: .5rem; font-size: 1.125rem; }
+.step-card h2, .step-card h3 { margin-block-end: .5rem; font-size: 1.125rem; }
 .step-card p { color: var(--muted); }
 .step-card .get-started-btn { margin-block-start: 1rem; }
+
+.profile-card { padding: 0; min-inline-size: 0; }
+.profile-card [hidden] { display: none; }
+.profile-card figure { margin: 0; }
+.profile-card-photo > figcaption, .profile-card-gallery figcaption {
+    padding-block-start: .375rem;
+    color: var(--muted);
+    font-size: .875rem;
+    white-space: pre-wrap;
+}
+.profile-card-photo > figcaption { padding-inline: 1.25rem; }
+.profile-card-image {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-start-start-radius: calc(var(--radius) - 1px);
+    border-start-end-radius: calc(var(--radius) - 1px);
+    background: var(--surface-raised);
+}
+.profile-card-image img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.profile-card-image > span { color: var(--accent-text); font-size: 3rem; font-weight: 680; }
+.profile-card-body { display: grid; gap: .75rem; justify-items: start; padding: 1.25rem; }
+.profile-card-body h3 { margin: 0; font-size: 1.35rem; }
+.profile-card-body p { white-space: pre-wrap; }
+.profile-card-body .profile-card-bio { color: var(--text); }
+.profile-card-intents, .profile-card-interests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.profile-card-intents li, .profile-card-interests li {
+    padding: .2rem .65rem;
+    border-radius: var(--pill);
+    background: var(--surface-raised);
+    font-size: .875rem;
+}
+.profile-card-intents li { color: var(--accent-text); }
+.profile-card-gallery { inline-size: 100%; }
+.profile-card-gallery summary { cursor: pointer; font-weight: 650; }
+.profile-card-gallery > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    margin-block-start: .75rem;
+}
+.profile-card-gallery img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: .5rem;
+}
+.profile-card-action { margin-block-start: .25rem; }
 
 @media (max-width: 51rem) {
     .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
